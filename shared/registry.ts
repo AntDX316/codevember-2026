@@ -23,5 +23,12 @@ export const dayLoaders: Record<string, () => Promise<{ default: DayDefinition }
   "19-erosion": () => import("../19-erosion"),
   "20-cocoon": () => import("../20-cocoon"),
   "21-bolt": () => import("../21-bolt"),
-  "22-echo": () => import("../22-echo")
+  "22-echo": () => import("../22-echo"),
+  "23-magma": () => import("../23-magma"),
+  "24-nest": () => import("../24-nest"),
+  "25-veil": () => import("../25-veil"),
+  "26-anamorph": () => import("../26-anamorph"),
+  "27-burrow": () => import("../27-burrow"),
+  "28-hive": () => import("../28-hive"),
+  "29-portal": () => import("../29-portal")
 };

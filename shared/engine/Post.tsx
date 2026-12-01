@@ -35,7 +35,7 @@ import {
 } from "three/tsl";
 import { ao } from "three/addons/tsl/display/GTAONode.js";
 import { chromaticAberration } from "three/addons/tsl/display/ChromaticAberrationNode.js";
-import { dof } from "three/addons/tsl/display/DepthOfFieldNode.js";
+import DepthOfFieldNode, { dof } from "three/addons/tsl/display/DepthOfFieldNode.js";
 import { bloom } from "three/addons/tsl/display/BloomNode.js";
 import { fxaa } from "three/addons/tsl/display/FXAANode.js";
 import { gaussianBlur } from "three/addons/tsl/display/GaussianBlurNode.js";
@@ -57,6 +57,9 @@ export const postBypass = { current: false };
 // A scene with nothing changing on screen can ask for no frame at all: the last one stays up, and the GPU rests. Off unless
 // a scene sets it, and that scene clears it when it goes.
 export const postRest = { current: false };
+// The passes that draw the scene (the scene itself, and its haze and overlay layers), for the warm-up to build their
+// shaders ahead of the first frame, with the very render targets and outputs the frames will draw into (HubStage.tsx).
+export const postPasses: { current: any[] } = { current: [] };
 // A scene resting on something flat, such as a page, can ask for it untouched: no depth of field and no edge smoothing, so
 // that its text comes out texel for pixel. Off unless a scene sets it, and that scene clears it when it goes. Between 0 and
 // 1, the two are mixed, for easing from one to the other.
@@ -65,10 +68,19 @@ export const airTint = uniform(new THREE.Color("#d8c8b4"));
 export const airAmount = uniform(1);
 // How much the edges of the frame streak outward, as when running flat out; set by the walk.
 export const rushAmount = uniform(0);
+// With `rush: "lens"` only (Portal): the colours splitting apart outward from the middle, and the frame's edges darkening,
+// each 0 to 1, set by the day.
+export const lensSplit = uniform(0);
+export const lensShade = uniform(0);
 
 // Fine, fast things such as rain draw into their own pass, added after the temporal blend. Inside the scene pass
 // they would write their motion into the buffer that the blend trusts, and everything behind them would shimmer.
 export const OVERLAY_LAYER = 11;
+
+// A veil over the finished frame (fog that hides what is behind it): its layer is drawn into a buffer of its own (half
+// size unless a day sets `passes.veilScale`), colour as the light it adds and alpha as how much of the frame behind it it hides. Only for a day that
+// asks for it (`passes.veil`); its materials read the scene depth through `overlayLink`.
+export const VEIL_LAYER = 12;
 
 export const overlayLink = {
   depth: null as any,
@@ -109,6 +121,33 @@ export const hazeLink = {
 
 // Every node in a pass graph, each once: the passes, blurs and copies that own render targets among them.
 const BASE_DISPOSE = THREE.Node.prototype.dispose;
+// three's depth of field with its bokeh blurs at `scale` of the canvas rather than half; the circle of confusion and
+// the composite stay full size. The taps step in the source's UV by a full-size texel (`_invSize`, never the target's),
+// so the blur's radius on screen is the same at any target size. The near field's softened circle of confusion is drawn
+// at twice that scale (at most full size), its kernel stepped in full-size texels as before.
+class ScaledDepthOfFieldNode extends (DepthOfFieldNode as any) {
+  scale: number;
+  constructor(scale: number, ...args: any[]) {
+    super(...args);
+    this.scale = scale;
+    const soft = Math.min(1, scale * 2);
+    (this as any)._CoCBlurNode.dispose();
+    (this as any)._CoCBlurNode = gaussianBlur((this as any)._CoCTextureNode, soft, 2, { resolutionScale: soft });
+  }
+  setSize(width: number, height: number) {
+    const self = this as any;
+    self._invSize.value.set(1 / width, 1 / height);
+    self._CoCRT.setSize(width, height);
+    self._compositeRT.setSize(width, height);
+    const x = Math.max(1, Math.round(width * this.scale));
+    const y = Math.max(1, Math.round(height * this.scale));
+    self._CoCBlurredRT.setSize(x, y);
+    self._blur64RT.setSize(x, y);
+    self._blur16NearRT.setSize(x, y);
+    self._blur16FarRT.setSize(x, y);
+  }
+}
+
 function passNodes(root: any) {
   const seen = new Set<any>();
   const queue = [root];
@@ -129,9 +168,12 @@ type PostProps = {
   bounce?: boolean;
   halfBounce?: boolean;
   overlay?: boolean;
+  veil?: boolean;
+  veilScale?: number;
+  veilBare?: boolean;
   depthOfField?: DepthOfField;
   sideBlur?: SideBlur;
-  rush?: boolean;
+  rush?: boolean | "lens";
   // "none" leaves the image unmapped; otherwise neutral tone mapping.
   toneMapping?: "none";
   // false: FXAA in each frame instead of the temporal filter, and none at all on a dense screen.
@@ -147,7 +189,25 @@ type PostProps = {
 //   high    SSGI (bounce + AO), haze, bloom, TRAA
 //   medium  GTAO, haze, bloom, TRAA
 //   low     bloom and FXAA, for phones and slow machines
-export function Post({ look, quality, hasHaze, bounce = true, halfBounce = false, overlay = false, depthOfField, sideBlur, chromatic, rush = false, toneMapping, temporal, occlusion, phase }: PostProps) {
+export function Post({
+  look,
+  quality,
+  hasHaze,
+  bounce = true,
+  halfBounce = false,
+  overlay = false,
+  veil = false,
+  veilScale = 0.5,
+  veilBare = false,
+  depthOfField,
+  sideBlur,
+  chromatic,
+  rush = false,
+  toneMapping,
+  temporal,
+  occlusion,
+  phase
+}: PostProps) {
   const gl = useThree((state) => state.gl) as unknown as THREE.WebGPURenderer;
   const scene = useThree((state) => state.scene);
   const camera = useThree((state) => state.camera) as THREE.PerspectiveCamera;
@@ -214,6 +274,7 @@ export function Post({ look, quality, hasHaze, bounce = true, halfBounce = false
         if (halfBounce) giPass.resolutionScale = 0.5;
         tuners.push((next) => {
           giPass.giIntensity.value = next.gi;
+          giPass.radius.value = next.giRadius ?? 8;
           giPass.aoIntensity.value = next.ao;
         });
         const diffuse = scenePass.getTextureNode("diffuseColor");
@@ -267,14 +328,21 @@ export function Post({ look, quality, hasHaze, bounce = true, halfBounce = false
     if (depthOfField?.air) {
       const seen = (scenePass.getViewZNode() as any).negate();
       const through = depthOfField.airBehindFocus === undefined ? seen : seen.sub((focusDistance as any).sub(depthOfField.airBehindFocus)).max(0);
-      const thick = float(1).sub(exp(through.mul(-(depthOfField.airRate ?? 0.022)))).mul(depthOfField.air).mul(airAmount) as any;
+      const thick = float(1)
+        .sub(exp(through.mul(-(depthOfField.airRate ?? 0.022))))
+        .mul(depthOfField.air)
+        .mul(airAmount) as any;
       color = vec4(mix((color as any).rgb, airTint, isSky ? isSky.select(float(0), thick) : thick), 1) as any;
       held = null;
     }
 
-    if (depthOfField && tier !== "low") {
-      const viewZ = scenePass.getViewZNode() as any;
-      const blurred: any = dof(color, isSky ? isSky.select((focusDistance as any).negate(), viewZ) : viewZ, focusDistance, uniform(depthOfField.range), focusBlur);
+    if (depthOfField && (tier !== "low" || depthOfField.onLow)) {
+      const seen = scenePass.getViewZNode() as any;
+      const viewZ = depthOfField.depth ? depthOfField.depth(seen) : seen;
+      const depth = isSky ? isSky.select((focusDistance as any).negate(), viewZ) : viewZ;
+      const blurred: any = depthOfField.blurScale
+        ? new ScaledDepthOfFieldNode(depthOfField.blurScale, convertToTexture(color as any), depth, focusDistance, uniform(depthOfField.range), focusBlur)
+        : dof(color, depth, focusDistance, uniform(depthOfField.range), focusBlur);
       color = mix(blurred, color, postSharp) as any;
       held = blurred.getTextureNode();
     }
@@ -289,14 +357,28 @@ export function Post({ look, quality, hasHaze, bounce = true, halfBounce = false
       // The frame itself where there is no smear, read through the pass that draws it so that the pass still runs: a
       // texture read alone does not set it going.
       const still: any = held ? color : source;
+      const lens = rush === "lens";
       color = Fn(() => {
         const out = vec4(still.rgb, 1).toVar();
-        If(rushAmount.greaterThan(0.0005), () => {
+        If((lens ? rushAmount.add(lensSplit).add(lensShade) : rushAmount).greaterThan(0.0005), () => {
           const toEdge: any = screenUV.sub(vec2(0.5));
-          const reach: any = smoothstep(0.16, 0.62, length(toEdge.mul(vec2(1.3, 1)))).mul(rushAmount).mul(0.095);
+          const reach: any = smoothstep(0.16, 0.62, length(toEdge.mul(vec2(1.3, 1))))
+            .mul(rushAmount)
+            .mul(0.095);
           let sum: any = vec3(0);
-          for (let i = 0; i < taps; i++) sum = sum.add(source.sample(screenUV.sub(toEdge.mul(reach.mul(i / (taps - 1))))).rgb);
-          out.assign(vec4(sum.div(taps), 1));
+          if (lens) {
+            // Each tap's red, green and blue read from a little further out, inward and between, so the colours fan apart.
+            const split: any = toEdge.mul(length(toEdge).mul(lensSplit).mul(0.09));
+            for (let i = 0; i < taps; i++) {
+              const at: any = screenUV.sub(toEdge.mul(reach.mul(i / (taps - 1))));
+              sum = sum.add(vec3(source.sample(at.add(split)).r, source.sample(at).g, source.sample(at.sub(split)).b));
+            }
+            const edge: any = smoothstep(0.2, 0.75, length(toEdge.mul(vec2(1.3, 1))));
+            out.assign(vec4(sum.div(taps).mul(float(1).sub(edge.mul(edge).mul(lensShade).mul(0.85))), 1));
+          } else {
+            for (let i = 0; i < taps; i++) sum = sum.add(source.sample(screenUV.sub(toEdge.mul(reach.mul(i / (taps - 1))))).rgb);
+            out.assign(vec4(sum.div(taps), 1));
+          }
         });
         return out;
       })();
@@ -306,12 +388,46 @@ export function Post({ look, quality, hasHaze, bounce = true, halfBounce = false
     if (sideBlur) {
       const soft: any = gaussianBlur(color, sideBlur.amount, tier === "low" ? 3 : 5);
       let weight: any = smoothstep(sideBlur.from, sideBlur.to, screenUV.x);
-      if (sideBlur.left) weight = weight.max(float(1).sub(smoothstep(sideBlur.left.to, sideBlur.left.from, screenUV.x)).mul(sideBlur.left.strength));
+      if (sideBlur.left)
+        weight = weight.max(
+          float(1)
+            .sub(smoothstep(sideBlur.left.to, sideBlur.left.from, screenUV.x))
+            .mul(sideBlur.left.strength)
+        );
       color = vec4((mix as any)((color as any).rgb, soft.rgb, weight), 1) as any;
     }
 
     if (chromatic && tier !== "low") {
       color = chromaticAberration(color as any, uniform(chromatic), vec2(0.5, 0.5) as any, float(1) as any) as any;
+    }
+
+    if (veil) {
+      const veilLayer = new THREE.Layers();
+      veilLayer.disableAll();
+      veilLayer.enable(VEIL_LAYER);
+      const veilPass: any = pass(scene, camera, { depthBuffer: false } as any);
+      veilPass.setLayers(veilLayer);
+      veilPass.setResolutionScale(veilScale);
+      if (veilBare) {
+        // three draws the scene's background into every pass of the scene, which would hide the whole frame here.
+        const render = veilPass.updateBefore.bind(veilPass);
+        const clear = new THREE.Color();
+        veilPass.updateBefore = (frame: any) => {
+          const background = scene.background;
+          const alpha = gl.getClearAlpha();
+          gl.getClearColor(clear);
+          scene.background = null;
+          gl.setClearColor(0x000000, 0);
+          try {
+            return render(frame);
+          } finally {
+            scene.background = background;
+            gl.setClearColor(clear, alpha);
+          }
+        };
+      }
+      color = vec4(color.rgb.mul(float(1).sub(veilPass.a)).add(veilPass.rgb), color.a);
+      sceneDepth = scenePass.getTextureNode("depth");
     }
 
     if (overlay) {
@@ -338,9 +454,7 @@ export function Post({ look, quality, hasHaze, bounce = true, halfBounce = false
 
     const fromCentre = length(screenUV.sub(vec2(0.5)).mul(vec2(1.15, 1)));
     const falloff = float(1).sub(fromCentre.sub(0.35).max(0).mul(uniforms.vignette).mul(2.2));
-    const noise = fract(
-      sin(dot(screenUV.add(fract(time.mul(7.13))), vec2(12.9898, 78.233))).mul(43758.5453)
-    ).sub(0.5);
+    const noise = fract(sin(dot(screenUV.add(fract(time.mul(7.13))), vec2(12.9898, 78.233))).mul(43758.5453)).sub(0.5);
     stack.outputNode = vec4(graded.rgb.mul(falloff).add(vec3(noise.mul(uniforms.grain))), 1);
     // A frame copied into a texture for a pass to read (edge smoothing, a blur) is a flat picture, drawn with no depth test,
     // but is given a depth buffer the size of the screen by default. Dropped before anything is drawn into it.
@@ -350,7 +464,7 @@ export function Post({ look, quality, hasHaze, bounce = true, halfBounce = false
     return { stack, tuners, hazeDepth, sceneDepth };
     // Only the things that change the graph's shape are dependencies. Look values go through tuners.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gl, scene, camera, quality, hasHaze, bounce, overlay, depthOfField, sideBlur, chromatic, rush, halfBounce, toneMapping, temporal, occlusion, uniforms]);
+  }, [gl, scene, camera, quality, hasHaze, bounce, overlay, veil, veilScale, veilBare, depthOfField, sideBlur, chromatic, rush, halfBounce, toneMapping, temporal, occlusion, uniforms]);
 
   useEffect(() => {
     gl.toneMappingExposure = look.exposure;
@@ -369,6 +483,13 @@ export function Post({ look, quality, hasHaze, bounce = true, halfBounce = false
     if (sceneDepth) overlayLink.setDepth(sceneDepth);
   }, [hazeDepth, sceneDepth]);
 
+  useEffect(() => {
+    postPasses.current = [...passNodes(stack.outputNode)].filter((node) => node.isPassNode);
+    return () => {
+      postPasses.current = [];
+    };
+  }, [stack]);
+
   // The stack's own dispose frees only its last quad. The passes in it hold their render targets (several full-screen
   // textures) until each is disposed, so every move to another day or tier used to leave the last one's on the GPU: 30 to
   // 60 MB a move on a phone, until the page was closed.
@@ -384,8 +505,21 @@ export function Post({ look, quality, hasHaze, bounce = true, halfBounce = false
   useFrame(() => {
     if (phase.current === "hold" || postRest.current) return;
     if (temporal === false) uniforms.smoothing.value = gl.getPixelRatio() < 1.75 ? 1 - postSharp.value : 0;
+    // A compile that outlasted the warm-up's wait (HubStage) can still have a pass's own render target and MRT set on the
+    // renderer; drawn into that, the frame never reaches the screen (a black canvas, and pipeline errors for the final
+    // quad's missing outputs). So the frame always goes to the screen, and the compile's state is put back after.
+    const target = gl.getRenderTarget();
+    const targets = target ? gl.getMRT() : null;
+    if (target) {
+      gl.setRenderTarget(null);
+      gl.setMRT(null);
+    }
     if (postBypass.current) gl.render(scene, camera);
     else stack.render();
+    if (target) {
+      gl.setRenderTarget(target);
+      gl.setMRT(targets);
+    }
   }, 1);
 
   return null;

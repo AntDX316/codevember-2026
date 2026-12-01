@@ -128,6 +128,50 @@ Creating a fun, interactive three.js experience every day of November. One word,
       <b>Day 22: <a href="22-echo">Echo</a></b><br>
       <a href="22-echo">Code</a> · <a href="https://adamwebsite.com/codevember/22-echo/">Live</a>
     </td>
+    <td align="center" valign="top">
+      <a href="23-magma"><img src="videos/23-magma.gif" alt="Magma" width="260"></a><br>
+      <b>Day 23: <a href="23-magma">Magma</a></b><br>
+      <a href="23-magma">Code</a> · <a href="https://adamwebsite.com/codevember/23-magma/">Live</a>
+    </td>
+    <td align="center" valign="top">
+      <a href="24-nest"><img src="videos/24-nest.gif" alt="Nest" width="260"></a><br>
+      <b>Day 24: <a href="24-nest">Nest</a></b><br>
+      <a href="24-nest">Code</a> · <a href="https://adamwebsite.com/codevember/24-nest/">Live</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top">
+      <a href="25-veil"><img src="videos/25-veil.gif" alt="Veil" width="260"></a><br>
+      <b>Day 25: <a href="25-veil">Veil</a></b><br>
+      <a href="25-veil">Code</a> · <a href="https://adamwebsite.com/codevember/25-veil/">Live</a>
+    </td>
+    <td align="center" valign="top">
+      <a href="26-anamorph"><img src="videos/26-anamorph.gif" alt="Anamorph" width="260"></a><br>
+      <b>Day 26: <a href="26-anamorph">Anamorph</a></b><br>
+      <a href="26-anamorph">Code</a> · <a href="https://adamwebsite.com/codevember/26-anamorph/">Live</a>
+    </td>
+    <td align="center" valign="top">
+      <a href="27-burrow"><img src="videos/27-burrow.gif" alt="Burrow" width="260"></a><br>
+      <b>Day 27: <a href="27-burrow">Burrow</a></b><br>
+      <a href="27-burrow">Code</a> · <a href="https://adamwebsite.com/codevember/27-burrow/">Live</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top">
+      <a href="28-hive"><img src="videos/28-hive.gif" alt="Hive" width="260"></a><br>
+      <b>Day 28: <a href="28-hive">Hive</a></b><br>
+      <a href="28-hive">Code</a> · <a href="https://adamwebsite.com/codevember/28-hive/">Live</a>
+    </td>
+    <td align="center" valign="top">
+      <a href="29-portal"><img src="videos/29-portal.gif" alt="Portal" width="260"></a><br>
+      <b>Day 29: <a href="29-portal">Portal</a></b><br>
+      <a href="29-portal">Code</a> · <a href="https://adamwebsite.com/codevember/29-portal/">Live</a>
+    </td>
+    <td align="center" valign="top">
+      <a href="30-dissolve"><img src="videos/30-dissolve.gif" alt="Dissolve" width="260"></a><br>
+      <b>Day 30: <a href="30-dissolve">Dissolve</a></b><br>
+      <a href="30-dissolve">Code</a> · <a href="https://adamwebsite.com/codevember/30-dissolve/">Live</a>
+    </td>
   </tr>
 </table>
 
@@ -155,7 +199,7 @@ You need [Node.js](https://nodejs.org) 20.9 or newer, and a browser with WebGPU,
 | 06 | [Orrery](06-orrery) | A clockwork solar system in brass. Turn the crank, or pull the Sun to break it apart. |
 | 07 | [Hollow](07-hollow) | A giant peach afloat at sunrise. Slice it open and pull out the stone. |
 | 08 | [Tesseract](08-tesseract) | A cube from the fourth dimension, turning itself inside out. |
-| 09 | [Membrane](09-membrane) | A smooth clay skin over simple shapes, with another skin under it, for ever. Swipe and it peels away in curls that float off. |
+| 09 | [Membrane](09-membrane) | A clay skin over simple shapes, with another under it, for ever. Swipe to peel it away. |
 | 10 | [Caustic](10-caustic) | Coloured glass in low sun, its light bent into bright colours on the table. |
 | 11 | [Rust](11-rust) | A rusted fence post, scanned from the real thing. |
 | 12 | [Feather](12-feather) | A pair of bird's wings built from the bone out, every feather on the bone it grows from. |
@@ -163,12 +207,20 @@ You need [Node.js](https://nodejs.org) 20.9 or newer, and a browser with WebGPU,
 | 14 | [Tension](14-tension) | An orb web beaded with dew, in four weathers. Pluck a thread and the spider comes running. |
 | 15 | [Mirage](15-mirage) | A little desert whose sand turns to water under your hand, and grows into an oasis. |
 | 16 | [Spore](16-spore) | A forest floor at night where spores you let go grow into a glowing, spreading bloom. |
-| 17 | [Kelp](17-kelp) | A kelp forest under a moving surface, with sardines that come by to look at you. Stir the water, pull the kelp about, and move the sun. |
-| 18 | [Pendulum](18-pendulum) | A can of paint swinging on a rope over a canvas in a daylit studio. Toss it and it draws; spin the bucket or the canvas, and keep the painting. |
-| 19 | [Erosion](19-erosion) | A clay sculpture hanging in a shaft of light. Drag across it to erode it cell by cell, the finest parts first, and wave away the dust; or grow it back out. |
-| 20 | [Cocoon](20-cocoon) | A chrysalis hanging under a branch in a dewy garden. Tap it and watch a butterfly split the case, climb out, fill and dry its wings, walk the branch and fly away; the next one's chrysalis grows. |
-| 21 | [Bolt](21-bolt) | A plasma globe floating in a dark room it lights itself. Touch the glass and the lightning finds your fingertip; turn on IRL Hands and touch it with your real fingers through the camera. |
-| 22 | [Echo](22-echo) | The AI bubble, floating in a hall of mirrors. Throw a GPU at it and watch it pop, the burst echoing out through every reflection in a storm of graphics cards and memory. |
+| 17 | [Kelp](17-kelp) | A kelp forest under a moving surface, with curious sardines. Stir the water and pull the kelp. |
+| 18 | [Pendulum](18-pendulum) | A can of paint swinging over a canvas. Toss it and it draws. |
+| 19 | [Erosion](19-erosion) | A clay sculpture in a shaft of light. Drag across it to wear it away. |
+| 20 | [Cocoon](20-cocoon) | A chrysalis under a branch. Tap it and a butterfly climbs out and flies away. |
+| 21 | [Bolt](21-bolt) | A plasma globe in a dark room. Touch the glass and the lightning finds your finger. |
+| 22 | [Echo](22-echo) | The AI bubble in a hall of mirrors. Throw a GPU at it and watch it pop. |
+| 23 | [Magma](23-magma) | A microwave pocket with magma for a filling. Bite it and it pours out. |
+| 24 | [Nest](24-nest) | Three chicks shivering in a snowy nest. Turn up the thermostat and spring comes. |
+| 25 | [Veil](25-veil) | Three veiled statues in glass or marble, before a world gone to soft light. |
+| 26 | [Anamorph](26-anamorph) | A chalk drawing on a Brooklyn sidewalk. Find the one spot it was drawn for and it becomes real. |
+| 27 | [Burrow](27-burrow) | A granite cliff at the edge of a forest. Dig in and tunnel on into caverns that never end. |
+| 28 | [Hive](28-hive) | A frame of capped honey with bees all over it. Cut the wax and the honey pours. |
+| 29 | [Portal](29-portal) | Rooms of old stone and ivy. Throw a portal at a wall, its twin at another, and walk through. |
+| 30 | [Dissolve](30-dissolve) | The calendar itself, on the last day. Burn it, bring it down in cubes, or turn it to dust. |
 
 ## Controls
 

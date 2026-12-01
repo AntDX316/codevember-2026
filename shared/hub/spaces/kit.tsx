@@ -16,9 +16,9 @@ import { scenePhase } from "@/shared/engine/quality";
 import { sound } from "@/shared/engine/sound";
 import type { Look } from "@/shared/engine/types";
 import { HUB_MUSIC } from "../posters";
-import { arrived, returnState } from "../returning";
+import { arrived, entry, returnState } from "../returning";
 import { loadPosters } from "../hub/pictures";
-import { hubState, placeTip, setTipDay } from "../hub/state";
+import { FINALE, finaleActions, finaleState, hubState, placeTip, setTipDay } from "../hub/state";
 import { transition } from "./transitions";
 import { hubSound } from "../sounds";
 
@@ -26,12 +26,11 @@ import { hubSound } from "../sounds";
 
 // Where the hub is between the page and the 3D calendar, shared by the page that unfolds into it (unfold.tsx) and the
 // calendar: `amount` from 0 on the page to 1 in the world, `inWorld` once there and handed over, and for each day, how far
-// its card has landed as its tile (indexed by day number). `lastView` is where a day was entered from, to come back to it.
+// its card has landed as its tile (indexed by day number).
 export const unfold = {
   amount: 0,
   inWorld: false,
   landed: new Float32Array(32),
-  lastView: "2d" as "2d" | "3d",
   // In place, how far the plate under the month has come out behind the cards, and how far the title and the buttons have
   // stood out of the page, 0 to 1. On the page they lie flat in it.
   plate: 0,
@@ -404,7 +403,7 @@ export function useSpace({ targets, anchor, centre, close, flight = 2.15 }: Spac
   useEffect(() => {
     const left = unfold.left;
     unfold.left = null;
-    if (!left || returnState().phase !== "crossing" || unfold.lastView !== "3d") return;
+    if (!left || returnState().phase !== "crossing" || entry.from !== "3d") return;
     const day = options.current.targets().find((target) => target.day.number === left.day)?.day;
     if (!day) return;
     pointing.current.leaving = { day, at: -1, left };
@@ -433,7 +432,7 @@ export function useSpace({ targets, anchor, centre, close, flight = 2.15 }: Spac
       if (!hit) return null;
       for (let object: THREE.Object3D | null = hit.object; object; object = object.parent) {
         const found = list.find((target) => target.object === object);
-        if (found) return found.day;
+        if (found) return gone(found.day) ? null : found.day;
       }
       return null;
     };
@@ -449,13 +448,17 @@ export function useSpace({ targets, anchor, centre, close, flight = 2.15 }: Spac
         }
       }
     };
+    // On the last day, a day already taken apart is no longer there to point at.
+    const gone = (day: SpaceDay) => finaleState().on && !!finaleActions.gone?.(day.number);
     const enter = (day: SpaceDay) => {
       if (p.entering || p.leaving || !day.open) return;
+      // On the last day the calendar is the day: its days are pointed at, not entered.
+      if (finaleState().on) return void sound.play("click", { gain: 0.2, pitch: 0.6 });
       // From exactly where the eye is, turning and moving at once, both eased in and out.
       const target = orbitPoint.current?.clone() ?? camera.position.clone().add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(12));
       unfold.left = { day: day.number, position: camera.position.clone(), quaternion: camera.quaternion.clone(), target, fov: camera.fov };
       p.entering = { day, at: performance.now() / 1000, from: camera.position.clone(), turn: camera.quaternion.clone(), gone: false, dark: false, darkAt: 0 };
-      unfold.lastView = "3d";
+      entry.from = "3d";
       cameraTaken.current = true;
       sound.play("whoosh", { gain: 0.8, pitch: 0.7 });
       sound.play("chime", { gain: 0.3, pitch: 0.8 + day.number / 60 });
@@ -629,6 +632,8 @@ export function useSpace({ targets, anchor, centre, close, flight = 2.15 }: Spac
 
     // Over the day pointed at, a word on it.
     let tipped = 0;
+    // On the last day, a day pointed at that has since come apart lets go of the pointer.
+    if (p.hovered && finaleState().on && finaleActions.gone?.(p.hovered.number)) p.hovered = null;
     if (p.hovered && !p.entering && !p.leaving) {
       options.current.anchor(p.hovered, s.tip);
       s.tip.project(camera);
@@ -665,7 +670,8 @@ export function useSpace({ targets, anchor, centre, close, flight = 2.15 }: Spac
       }
       if (t >= 1 && e.dark && now - e.darkAt >= DARK && !e.gone) {
         e.gone = true;
-        router.push(`/${e.day.slug}/`);
+        if (e.day.slug === FINALE) window.location.assign(`/${FINALE}/`);
+        else router.push(`/${e.day.slug}/`);
       }
     }
   }, 0.9);

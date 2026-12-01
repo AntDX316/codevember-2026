@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import type { Node } from "three/webgpu";
 
 export type RangeSetting = {
   type: "range";
@@ -37,6 +38,9 @@ export type ChoiceSetting = {
 export type ActionSetting = {
   type: "action";
   label: string;
+  // Said instead, with a spinner and the button held, while the scene sets this action's value to true (an action that
+  // takes a while, such as microwaving). Without it, the button is always its label.
+  busyLabel?: string;
 };
 
 // Any colour, picked off a gradient pad (hue across, pale to vivid to dark down), with a row of preset chips. The value
@@ -75,6 +79,8 @@ export type Look = {
   bloomThreshold: number;
   // Strength of the screen-space bounce light. Only the high tier runs it.
   gi: number;
+  // How far the bounce light reaches, in world units (8 when not set): a tabletop scene needs far less.
+  giRadius?: number;
   // Ambient occlusion strength, and its reach in world units.
   ao: number;
   aoRadius: number;
@@ -98,7 +104,12 @@ export type Extents = { centre: [number, number, number]; radius: number; floor?
 // some at the left edge too, full at `to` and gone by `from`, at `strength` of the right's.
 export type SideBlur = { from: number; to: number; amount: number; left?: { from: number; to: number; strength: number } };
 
-export type DepthOfField = { range: number; air?: number; airRate?: number; airBehindFocus?: number; sharpSky?: boolean };
+// depth, if a day gives it, reshapes the distances the blur reads (view space z, negative ahead), say to hold a part of
+// the view in focus whatever its distance; the air still reads the true ones.
+// `onLow` keeps the blur on the low tier too, for a day whose look depends on it (it is otherwise left off there).
+// `blurScale`: the bokeh blurs drawn at this fraction of the canvas instead of half (0.25: a quarter), for a wide blur
+// that would otherwise thrash the cache; the blur's size on screen stays the same. Unset, three's own half resolution.
+export type DepthOfField = { range: number; air?: number; airRate?: number; airBehindFocus?: number; sharpSky?: boolean; depth?: (viewZ: Node) => Node; onLow?: boolean; blurScale?: number };
 
 // Keeps the camera near where it starts: `turn` degrees of orbit each way, and `move` units of travel each way for the point
 // it looks at and for its distance from that point. Either can instead give each way its own amount. Travel is measured
@@ -138,16 +149,24 @@ export type DayDefinition = {
   // temporal false: edges smoothed within each frame (FXAA) rather than across frames, and only on a screen of under 1.75 CSS
   // pixels to the device pixel, where the edges need it; for a scene that must look the same from its first frame.
   // occlusion false: no shading in creases, for a scene that has none to show.
-  passes?: { bounce?: boolean; halfBounce?: boolean; haze?: boolean; overlay?: boolean; depthOfField?: DepthOfField; sideBlur?: SideBlur; chromatic?: number; rush?: boolean; toneMapping?: "none"; temporal?: false; occlusion?: false };
+  // veil: a layer (VEIL_LAYER) over the frame that hides what is behind it by its alpha, as fog does. Off by default.
+  // veilScale: the veil's resolution as a fraction of the screen's (0.5 unless set). veilBare: the veil drawn on a clear
+  // buffer without the scene's background, so only what is on its layer hides the frame (portals, panes).
+  passes?: { bounce?: boolean; halfBounce?: boolean; haze?: boolean; overlay?: boolean; veil?: boolean; veilScale?: number; veilBare?: boolean; depthOfField?: DepthOfField; sideBlur?: SideBlur; chromatic?: number; rush?: boolean | "lens"; toneMapping?: "none"; temporal?: false; occlusion?: false };
   settings?: SettingsSchema;
   hint?: string;
+  // In place of the default controls line after the hint on desktop ("Drag to orbit, WASD to fly, scroll to zoom."),
+  // for a day whose own hint already says how it is played; "" for none. Unset, the default as before.
+  hintControls?: string;
   // How the scene is made, in a couple of sentences. Shown under the wordmark on desktop.
   notes?: string;
   // How it is built, in more depth: a few short sections behind a collapsed panel under the notes, on desktop.
   overview?: OverviewSection[];
   // Shown in the middle of the screen until the day calls dismissPrompt.
   // high: on a desktop, set well up the screen, clear of a subject that sits in the middle; low: under it, smaller.
-  prompt?: { title: string; detail?: string; high?: boolean; low?: boolean };
+  // A line break in the title is kept. On a phone, phoneUp raises it by this many pixels, and phoneAside keeps it
+  // clear of the column of pills down the right.
+  prompt?: { title: string; detail?: string; high?: boolean; low?: boolean; phoneUp?: number; phoneAside?: boolean };
   // Anything of the day's own to show over the scene, as ordinary page content.
   Overlay?: ComponentType;
   Scene: ComponentType;

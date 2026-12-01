@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentType, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentType, type CSSProperties, type RefObject } from "react";
 import { dayHref, days, promptDayFor, type CodevemberDay } from "../days";
 import { narrowScreen, type QualityChoice } from "../engine/quality";
 import type { SettingsStore } from "../engine/settings";
@@ -212,9 +212,17 @@ function Control({ name, setting, store }: { name: string; setting: Setting; sto
   const ratchet = useRef({ notch: NaN, at: 0 });
 
   if (setting.type === "action") {
+    const busy = !!setting.busyLabel && value === true;
     return (
-      <button type="button" className="cv-action" onClick={() => store.trigger(name)}>
-        {setting.label}
+      <button type="button" className="cv-action" disabled={busy} aria-busy={busy} onClick={() => store.trigger(name)}>
+        {busy ? (
+          <>
+            <i className="cv-spinner" aria-hidden="true" />
+            {setting.busyLabel}
+          </>
+        ) : (
+          setting.label
+        )}
       </button>
     );
   }
@@ -349,9 +357,17 @@ function PhonePill({ name, setting, store }: { name: string; setting: Setting; s
     );
   }
   if (setting.type === "action") {
+    const busy = !!setting.busyLabel && value === true;
     return (
-      <button type="button" className="cv-pill" onClick={() => store.trigger(name)}>
-        {setting.label}
+      <button type="button" className="cv-pill cv-pill-busy-able" disabled={busy} aria-busy={busy} onClick={() => store.trigger(name)}>
+        {busy ? (
+          <>
+            <i className="cv-spinner" aria-hidden="true" />
+            {setting.busyLabel}
+          </>
+        ) : (
+          setting.label
+        )}
       </button>
     );
   }
@@ -486,7 +502,8 @@ const CHOICES: { value: QualityChoice; label: string }[] = [
 type HudProps = {
   day: CodevemberDay;
   hint?: string;
-  prompt?: { title: string; detail?: string; high?: boolean; low?: boolean };
+  hintControls?: string;
+  prompt?: { title: string; detail?: string; high?: boolean; low?: boolean; phoneUp?: number; phoneAside?: boolean };
   notes?: string;
   overview?: OverviewSection[];
   Overlay?: ComponentType;
@@ -513,7 +530,7 @@ function ControlRow({ name, setting, store }: { name: string; setting: Setting; 
   );
 }
 
-export function Hud({ day, hint, prompt, notes, overview, Overlay, settings, phonePills, phoneDock, phoneDockPills, tier, choice, onChoice, isWebGPU, fpsRef }: HudProps) {
+export function Hud({ day, hint, hintControls, prompt, notes, overview, Overlay, settings, phonePills, phoneDock, phoneDockPills, tier, choice, onChoice, isWebGPU, fpsRef }: HudProps) {
   const router = useRouter();
   const [panelOpen, setPanelOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -616,7 +633,11 @@ export function Hud({ day, hint, prompt, notes, overview, Overlay, settings, pho
             <motion.div className="cv-hint-room" initial={false} animate={{ height: touched ? 0 : "auto", opacity: touched ? 0 : 1 }} transition={SETTLE}>
               <p className="cv-hint">
                 {hint ? <strong>{hint} </strong> : null}
-                <span className="cv-hint-controls">{isTouch ? "Drag to look, pinch to zoom." : "Drag to orbit, WASD to fly, scroll to zoom."}</span>
+                {isTouch || hintControls === undefined ? (
+                  <span className="cv-hint-controls">{isTouch ? "Drag to look, pinch to zoom." : "Drag to orbit, WASD to fly, scroll to zoom."}</span>
+                ) : hintControls ? (
+                  <span className="cv-hint-controls">{hintControls}</span>
+                ) : null}
               </p>
             </motion.div>
           </motion.div>
@@ -693,7 +714,7 @@ export function Hud({ day, hint, prompt, notes, overview, Overlay, settings, pho
 
       <AnimatePresence>
         {prompt && !promptDone ? (
-          <motion.div className={`cv-prompt ${prompt.high ? "cv-prompt-high" : prompt.low ? "cv-prompt-low" : ""}`} key={`prompt-${day.day}`} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10, scale: 0.97 }} transition={SETTLE}>
+          <motion.div className={`cv-prompt ${prompt.high ? "cv-prompt-high" : prompt.low ? "cv-prompt-low" : ""} ${prompt.phoneAside ? "cv-prompt-aside" : ""}`} style={prompt.phoneUp ? ({ "--cv-prompt-up": `${prompt.phoneUp}px` } as CSSProperties) : undefined} key={`prompt-${day.day}`} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10, scale: 0.97 }} transition={SETTLE}>
             <i aria-hidden="true" />
             <p>{prompt.title}</p>
             {prompt.detail ? <small>{prompt.detail}</small> : null}

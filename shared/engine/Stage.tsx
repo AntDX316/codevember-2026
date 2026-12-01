@@ -388,7 +388,7 @@ export default function Stage({ day, onStep }: { day: CodevemberDay; onStep: (st
           <SettingsProvider value={settings}>
             <GrabProvider value={registry}>
               <LookContext.Provider value={applyLook}>
-                <Post look={look} quality={tier} hasHaze={definition?.passes?.haze !== false} bounce={definition?.passes?.bounce !== false} halfBounce={definition?.passes?.halfBounce === true} overlay={definition?.passes?.overlay === true} depthOfField={definition?.passes?.depthOfField} sideBlur={definition?.passes?.sideBlur} chromatic={definition?.passes?.chromatic} rush={definition?.passes?.rush ?? definition?.explore === true} phase={phase} />
+                <Post look={look} quality={tier} hasHaze={definition?.passes?.haze !== false} bounce={definition?.passes?.bounce !== false} halfBounce={definition?.passes?.halfBounce === true} overlay={definition?.passes?.overlay === true} veil={definition?.passes?.veil === true} veilScale={definition?.passes?.veilScale} veilBare={definition?.passes?.veilBare === true} depthOfField={definition?.passes?.depthOfField} sideBlur={definition?.passes?.sideBlur} chromatic={definition?.passes?.chromatic} rush={definition?.passes?.rush ?? definition?.explore === true} phase={phase} />
                 <AdaptiveQuality
                   choice={choice}
                   floor={definition?.autoFloor}
@@ -432,6 +432,7 @@ export default function Stage({ day, onStep }: { day: CodevemberDay; onStep: (st
       <Hud
         day={day}
         hint={loaded?.day.day === day.day ? definition?.hint : undefined}
+        hintControls={loaded?.day.day === day.day ? definition?.hintControls : undefined}
         prompt={loaded?.day.day === day.day ? definition?.prompt : undefined}
         notes={loaded?.day.day === day.day ? definition?.notes : undefined}
         overview={loaded?.day.day === day.day ? definition?.overview : undefined}
