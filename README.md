@@ -133,6 +133,8 @@ Creating a fun, interactive three.js experience every day of November. One word,
 
 ## Quick start
 
+Install stable Rust and Node.js. Rust generates the third-party notices and serves the local preview. Next.js builds the static pages.
+
 ```bash
 npm i
 npm run build

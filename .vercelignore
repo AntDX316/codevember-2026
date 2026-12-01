@@ -2,3 +2,4 @@ videos/
 out/
 .next/
 .env*.local
+/target/
