@@ -1,0 +1,101 @@
+use serde_json::Value;
+use std::{
+    env, fs, io,
+    path::{Path, PathBuf},
+};
+use tower_http::services::{ServeDir, ServeFile};
+type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+fn files(dir: &Path) -> io::Result<Vec<PathBuf>> {
+    let mut paths = fs::read_dir(dir)?
+        .map(|e| e.map(|v| v.path()))
+        .collect::<io::Result<Vec<_>>>()?;
+    paths.sort_by(|a, b| a.file_name().cmp(&b.file_name()));
+    Ok(paths)
+}
+fn notices() -> Result<()> {
+    let lock: Value = serde_json::from_slice(&fs::read("package-lock.json")?)?;
+    let mut sections = Vec::new();
+    for (folder, pkg) in lock["packages"].as_object().ok_or("Missing package map")? {
+        let dir = Path::new(folder);
+        if folder.is_empty()
+            || pkg["dev"] == true
+            || pkg["optional"] == true
+            || !dir.try_exists()?
+        {
+            continue;
+        }
+        let license = files(dir)?.into_iter().find(|p| {
+            let name = p
+                .file_name()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .to_lowercase();
+            ["license", "licence", "copying", "notice"]
+                .iter()
+                .any(|prefix| name.starts_with(prefix))
+        });
+        let text = match license {
+            Some(p) => fs::read_to_string(p)?.trim().to_owned(),
+            None => format!(
+                "Licensed under {}.",
+                pkg["license"]
+                    .as_str()
+                    .unwrap_or("the terms in the package's repository")
+            ),
+        };
+        let name = folder.rsplit("node_modules/").next().unwrap_or(folder);
+        sections.push(format!(
+            "{name} {}\n\n{text}",
+            pkg["version"].as_str().ok_or("Missing version")?
+        ));
+    }
+    for path in files(Path::new("licenses"))? {
+        let name = path
+            .file_name()
+            .ok_or("Invalid font license")?
+            .to_str()
+            .ok_or("Invalid license filename")?;
+        let name = name.strip_prefix("OFL-").unwrap_or(name);
+        let name = name.strip_suffix(".txt").unwrap_or(name);
+        sections.push(format!(
+            "{name} font\n\n{}",
+            fs::read_to_string(&path)?.trim()
+        ));
+    }
+    let body = sections.join(&format!("\n\n{}\n\n", "-".repeat(72)));
+    fs::write("public/THIRD_PARTY_NOTICES.txt",format!("Third-party software and fonts in this site. See CREDITS.md in the repository for scans and techniques.\n\n{body}\n"))?;
+    println!("Wrote notices for {} packages and fonts.", sections.len());
+    Ok(())
+}
+async fn serve() -> Result<()> {
+    if !Path::new("out/index.html").is_file() {
+        return Err("Run npm run build before starting the preview".into());
+    }
+    let mut port = env::var("PORT").unwrap_or_else(|_| "3000".into());
+    let mut args = env::args().skip(2);
+    while let Some(flag) = args.next() {
+        match flag.as_str() {
+            "--listen" | "-l" | "--port" => port = args.next().ok_or("Missing port")?,
+            _ => return Err(format!("Unknown argument {flag}").into()),
+        }
+    }
+    let addr = if port.contains(':') {
+        port.trim_start_matches("tcp://").to_owned()
+    } else {
+        format!("0.0.0.0:{port}")
+    };
+    let listener = tokio::net::TcpListener::bind(addr).await?;
+    let files = ServeDir::new("out").not_found_service(ServeFile::new("out/404.html"));
+    println!("Serving Codevember on {}", listener.local_addr()?);
+    axum::serve(listener, axum::Router::new().fallback_service(files)).await?;
+    Ok(())
+}
+#[tokio::main]
+async fn main() -> Result<()> {
+    match env::args().nth(1).as_deref() {
+        Some("serve") => serve().await,
+        Some("notices") => notices(),
+        _ => Err("Use notices or serve".into()),
+    }
+}
+

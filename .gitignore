@@ -174,3 +174,4 @@ public/codevember/music/
 
 .vercel
 .env*
+/target/

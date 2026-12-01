@@ -5,9 +5,9 @@
   "license": "MIT",
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/notices.mjs",
+    "prebuild": "cargo run --quiet --locked -- notices",
     "build": "next build",
-    "start": "serve out",
+    "start": "cargo run --quiet --locked -- serve",
     "typecheck": "tsc --noEmit",
     "lint": "eslint ."
   },
@@ -29,7 +29,6 @@
     "@types/three": "^0.187.0",
     "eslint": "^9.39.4",
     "eslint-config-next": "^16.4.5",
-    "serve": "^14.2.6",
     "typescript": "^5.9.3"
   }
 }
