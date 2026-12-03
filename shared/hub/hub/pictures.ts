@@ -87,7 +87,7 @@ export async function loadPosters() {
       .map(async (day) => {
         const slug = daySlug(day);
         // The hub's own, sharp one; the calendar's until one has been taken.
-        const poster = await loader.loadAsync(`${POSTERS}/${slug}.jpg`).catch(() => loader.loadAsync(`/${slug}.jpg`));
+        const poster = await loader.loadAsync(`${POSTERS}/${slug}.jpg`).catch(() => loader.loadAsync(`/posters/${slug}.jpg`));
         poster.colorSpace = THREE.SRGBColorSpace;
         poster.anisotropy = 8;
         if (light) await lighten(poster).catch(() => {});
