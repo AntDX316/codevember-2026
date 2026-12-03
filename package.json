@@ -5,7 +5,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "next dev",
-    "prebuild": "cargo run --quiet --locked -- notices",
+    "prebuild": "cargo run --quiet --locked -- prepare",
     "build": "next build",
     "start": "cargo run --quiet --locked -- serve",
     "typecheck": "tsc --noEmit",

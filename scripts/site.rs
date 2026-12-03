@@ -12,6 +12,25 @@ fn files(dir: &Path) -> io::Result<Vec<PathBuf>> {
     paths.sort_by(|a, b| a.file_name().cmp(&b.file_name()));
     Ok(paths)
 }
+fn posters() -> Result<()> {
+    let mut names = Vec::new();
+    for path in files(Path::new("public/hub"))? {
+        if let Some(stem) = path
+            .file_name()
+            .and_then(|name| name.to_str())
+            .and_then(|name| name.strip_suffix(".jpg"))
+        {
+            names.push(stem.to_owned());
+        }
+    }
+    let dest = Path::new("shared/hub/posters.json");
+    let json = serde_json::to_string_pretty(&names)? + "\n";
+    if fs::read_to_string(dest).ok().as_deref() != Some(&json) {
+        fs::write(dest, json)?;
+    }
+    Ok(())
+}
+
 fn notices() -> Result<()> {
     let lock: Value = serde_json::from_slice(&fs::read("package-lock.json")?)?;
     let mut sections = Vec::new();
@@ -95,7 +114,12 @@ async fn main() -> Result<()> {
     match env::args().nth(1).as_deref() {
         Some("serve") => serve().await,
         Some("notices") => notices(),
-        _ => Err("Use notices or serve".into()),
+        Some("posters") => posters(),
+        Some("prepare") => {
+            posters()?;
+            notices()
+        }
+        _ => Err("Use prepare, posters, notices or serve".into()),
     }
 }
 
