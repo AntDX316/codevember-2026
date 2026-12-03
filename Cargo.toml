@@ -1,4 +1,5 @@
 [package]
+default-run = "codevember"
 name = "codevember-site-tools"
 version = "0.1.0"
 edition = "2021"
@@ -12,3 +13,9 @@ axum="0.8"
 serde_json={version="1",features=["preserve_order"]}
 tokio={version="1",features=["net","macros","rt-multi-thread"]}
 tower-http={version="0.6",features=["fs"]}
+
+flate2 = "1"
+
+[[bin]]
+name = "pack-room"
+path = "21-bolt/plasma/pack-room.rs"

@@ -1,5 +1,5 @@
 // The rooms, fetched and decoded off the main thread so changing room never stalls a frame. Each is a compact .room file
-// (made from the Poly Haven .hdr by pack-room.mjs): its RGBE bytes in four planes, each delta-coded along its rows and
+// (made from the Poly Haven .hdr by pack-room.rs): its RGBE bytes in four planes, each delta-coded along its rows and
 // deflated, about 1 MB. The worker inflates it with the browser's own DecompressionStream, rebuilds the RGBE, turns it
 // into RGBA half floats (as three's HDRLoader gives) and makes the small blurred copy for the background.
 //

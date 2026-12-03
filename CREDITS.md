@@ -152,7 +152,7 @@ The rabbits and the leaves among the vines in Labyrinth are [Meshy](https://www.
 
 ## Bolt
 
-The rooms round Bolt's plasma globe are HDRIs from [Poly Haven](https://polyhaven.com), all CC0, so no credit is required, but it is due. They ship as compact `.room` files packed from the 1k `.hdr` by `21-bolt/plasma/pack-room.mjs`.
+The rooms round Bolt's plasma globe are HDRIs from [Poly Haven](https://polyhaven.com), all CC0, so no credit is required, but it is due. They ship as compact `.room` files packed from the 1k `.hdr` by `21-bolt/plasma/pack-room.rs`. To pack another HDR image, run `cargo run --release --locked --bin pack-room -- input.hdr output.room` from the repository root.
 
 | Asset | By |
 | --- | --- |
