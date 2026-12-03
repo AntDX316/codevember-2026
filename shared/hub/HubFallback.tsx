@@ -25,7 +25,7 @@ export function HubFallback({ failure }: { failure: Failure }) {
           <li key={day.day}>
             <a href={`/${daySlug(day)}/`} data-cv-full="">
               {/* A plain img: this page must not depend on the image optimiser. */}
-              <img src={`/${daySlug(day)}.jpg`} alt="" width={400} height={500} loading="lazy" decoding="async" />
+              <img src={`/posters/${daySlug(day)}.jpg`} alt="" width={400} height={500} loading="lazy" decoding="async" />
               <span>
                 <b>{String(day.day).padStart(2, "0")}</b> {day.word}
               </span>

@@ -154,7 +154,7 @@ export function HubPage({ hubPosters }: { hubPosters: string[] }) {
                   {day.live ? (
                     <>
                       {/* A plain img: this page must not wait on the image optimiser. */}
-                      <img className="cv-page-html-poster" src={hubPosters.includes(daySlug(day)) ? `/hub/${daySlug(day)}.jpg` : `/${daySlug(day)}.jpg`} alt="" loading={day.day <= 16 ? "eager" : "lazy"} decoding="async" />
+                      <img className="cv-page-html-poster" src={hubPosters.includes(daySlug(day)) ? `/hub/${daySlug(day)}.jpg` : `/posters/${daySlug(day)}.jpg`} alt="" loading={day.day <= 16 ? "eager" : "lazy"} decoding="async" />
                       <i className="cv-page-html-shade" />
                     </>
                   ) : null}
