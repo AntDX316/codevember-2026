@@ -265,7 +265,7 @@ scripts/                Build helpers
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Starts a development server with hot reloading |
+| `npm run dev` | Starts a Deno development server supervised by Rust (requires Deno). Rust refreshes the poster index during development. |
 | `npm run build` | Builds a static site into `out/`, which can be hosted anywhere |
 | `npm start` | Serves the built site |
 | `npm run typecheck` | Checks types |

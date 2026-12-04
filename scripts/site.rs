@@ -2,6 +2,7 @@ use serde_json::Value;
 use std::{
     env, fs, io,
     path::{Path, PathBuf},
+    time::Duration,
 };
 use tower_http::services::{ServeDir, ServeFile};
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
@@ -109,9 +110,42 @@ async fn serve() -> Result<()> {
     axum::serve(listener, axum::Router::new().fallback_service(files)).await?;
     Ok(())
 }
+async fn develop() -> Result<()> {
+    posters()?;
+    let mut next = tokio::process::Command::new("deno")
+        .args([
+            "run",
+            "-A",
+            "--node-modules-dir=manual",
+            "node_modules/next/dist/bin/next",
+            "dev",
+        ])
+        .args(env::args_os().skip(2))
+        .kill_on_drop(true)
+        .spawn()?;
+    let mut refresh = tokio::time::interval(Duration::from_secs(1));
+    loop {
+        tokio::select! {
+            status = next.wait() => {
+                return if status?.success() {
+                    Ok(())
+                } else {
+                    Err("Next development server exited unsuccessfully".into())
+                };
+            }
+            signal = tokio::signal::ctrl_c() => {
+                signal?;
+                return Ok(());
+            }
+            _ = refresh.tick() => posters()?,
+        }
+    }
+}
+
 #[tokio::main]
 async fn main() -> Result<()> {
     match env::args().nth(1).as_deref() {
+        Some("dev") => develop().await,
         Some("serve") => serve().await,
         Some("notices") => notices(),
         Some("posters") => posters(),
@@ -119,7 +153,7 @@ async fn main() -> Result<()> {
             posters()?;
             notices()
         }
-        _ => Err("Use prepare, posters, notices or serve".into()),
+        _ => Err("Use dev, prepare, posters, notices or serve".into()),
     }
 }
 

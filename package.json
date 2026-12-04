@@ -4,7 +4,7 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "dev": "next dev",
+    "dev": "cargo run --quiet --locked -- dev",
     "prebuild": "cargo run --quiet --locked -- prepare",
     "build": "next build",
     "start": "cargo run --quiet --locked -- serve",
