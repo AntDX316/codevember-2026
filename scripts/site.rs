@@ -1,5 +1,6 @@
 use serde_json::Value;
 use std::{
+    collections::{BTreeMap, HashSet},
     env, fs, io,
     path::{Path, PathBuf},
     time::Duration,
@@ -32,19 +33,46 @@ fn posters() -> Result<()> {
     Ok(())
 }
 
-fn notices() -> Result<()> {
-    let lock: Value = serde_json::from_slice(&fs::read("package-lock.json")?)?;
-    let mut sections = Vec::new();
-    for (folder, pkg) in lock["packages"].as_object().ok_or("Missing package map")? {
-        let dir = Path::new(folder);
-        if folder.is_empty()
-            || pkg["dev"] == true
-            || pkg["optional"] == true
-            || !dir.try_exists()?
-        {
+fn production_packages() -> Result<BTreeMap<(String, String), PathBuf>> {
+    let root = env::current_dir()?;
+    let mut pending = vec![(root.clone(), true)];
+    let mut visited = HashSet::new();
+    let mut packages = BTreeMap::new();
+    while let Some((dir, is_root)) = pending.pop() {
+        if !visited.insert(dir.canonicalize()?) {
             continue;
         }
-        let license = files(dir)?.into_iter().find(|p| {
+        let metadata = dir.join("package.json");
+        let pkg: Value = serde_json::from_slice(&fs::read(&metadata)?)?;
+        if !is_root {
+            let name = pkg["name"].as_str().ok_or("Missing package name")?;
+            let version = pkg["version"].as_str().ok_or("Missing package version")?;
+            packages
+                .entry((name.to_owned(), version.to_owned()))
+                .or_insert(dir.clone());
+        }
+        for key in ["dependencies", "optionalDependencies", "peerDependencies"] {
+            if let Some(entries) = pkg[key].as_object() {
+                for name in entries.keys() {
+                    if let Some(found) = dir
+                        .ancestors()
+                        .take_while(|dir| dir.starts_with(&root))
+                        .map(|parent| parent.join("node_modules").join(name))
+                        .find(|dir| dir.join("package.json").is_file())
+                    {
+                        pending.push((found, false));
+                    }
+                }
+            }
+        }
+    }
+    Ok(packages)
+}
+
+fn notices() -> Result<()> {
+    let mut sections = Vec::new();
+    for ((name, version), dir) in production_packages()? {
+        let license = files(&dir)?.into_iter().find(|p| {
             let name = p
                 .file_name()
                 .unwrap_or_default()
@@ -55,19 +83,18 @@ fn notices() -> Result<()> {
                 .any(|prefix| name.starts_with(prefix))
         });
         let text = match license {
-            Some(p) => fs::read_to_string(p)?.trim().to_owned(),
-            None => format!(
-                "Licensed under {}.",
-                pkg["license"]
-                    .as_str()
-                    .unwrap_or("the terms in the package's repository")
-            ),
+            Some(p) => fs::read_to_string(&p)?.trim().to_owned(),
+            None => {
+                let pkg: Value = serde_json::from_slice(&fs::read(dir.join("package.json"))?)?;
+                format!(
+                    "Licensed under {}.",
+                    pkg["license"]
+                        .as_str()
+                        .unwrap_or("the terms in the package's repository")
+                )
+            }
         };
-        let name = folder.rsplit("node_modules/").next().unwrap_or(folder);
-        sections.push(format!(
-            "{name} {}\n\n{text}",
-            pkg["version"].as_str().ok_or("Missing version")?
-        ));
+        sections.push(format!("{name} {version}\n\n{text}"));
     }
     for path in files(Path::new("licenses"))? {
         let name = path
@@ -83,7 +110,12 @@ fn notices() -> Result<()> {
         ));
     }
     let body = sections.join(&format!("\n\n{}\n\n", "-".repeat(72)));
-    fs::write("public/THIRD_PARTY_NOTICES.txt",format!("Third-party software and fonts in this site. See CREDITS.md in the repository for scans and techniques.\n\n{body}\n"))?;
+    fs::write(
+        "public/THIRD_PARTY_NOTICES.txt",
+        format!(
+            "Third-party software and fonts in this site. See CREDITS.md in the repository for scans and techniques.\n\n{body}\n"
+        ),
+    )?;
     println!("Wrote notices for {} packages and fonts.", sections.len());
     Ok(())
 }
