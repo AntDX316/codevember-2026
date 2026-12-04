@@ -880,3 +880,10 @@
 .cv-pre-marks .cv-mark:hover {
   color: #f4eee4;
 }
+.cv-finale-calendar {
+  position: fixed;
+  z-index: 24;
+  top: max(20px, env(safe-area-inset-top));
+  left: max(20px, env(safe-area-inset-left));
+  touch-action: manipulation;
+}

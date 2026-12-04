@@ -102,15 +102,21 @@ export function HubShell({ children }: { children: React.ReactNode }) {
   }, [day, router]);
 
   return (
-    // Its "All days" link is to /, which the listener above keeps in the hub.
-    <CrashScreen>
-      {children}
-      <HubStage day={day} onStep={setStep} />
-      {/* Only for a day: the calendar is up as plain HTML at once (HubPage.tsx), and back from a day, that day's last frame
-      covers the hub coming up. */}
-      {day ? <Loader day={day} step={step} /> : finale ? <Loader day={days[29]} step={step === "done" && !warm && !late ? "shaders" : step} /> : null}
-      <HeldFrame />
-    </CrashScreen>
+    <>
+      {/* Dissolve runs inside the hub, so it does not get the day toolbar's calendar link. */}
+      {finale ? (
+        <a className="cv-pill cv-calendar-pill cv-finale-calendar" href="/" data-cv-full="">
+          Back to calendar
+        </a>
+      ) : null}
+      <CrashScreen>
+        {children}
+        <HubStage day={day} onStep={setStep} />
+        {/* The calendar itself is rendered as HTML while the 3D stage comes up. */}
+        {day ? <Loader day={day} step={step} /> : finale ? <Loader day={days[29]} step={step === "done" && !warm && !late ? "shaders" : step} /> : null}
+        <HeldFrame />
+      </CrashScreen>
+    </>
   );
 }
 
