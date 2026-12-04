@@ -11,4 +11,17 @@ elif ! rustc +stable --version >/dev/null 2>&1; then
   rustup toolchain install stable --profile minimal
 fi
 export RUSTUP_TOOLCHAIN=stable
-npm run build
+tools_dir="$(mktemp -d)"
+trap 'rm -rf "$tools_dir"; if [[ -n ${installer:-} ]]; then rm -f "$installer"; fi' EXIT
+case "$(uname -m)" in
+  x86_64) deno_arch=x86_64 ;;
+  aarch64) deno_arch=aarch64 ;;
+  *) echo "Unsupported Deno architecture on Vercel" >&2; exit 1 ;;
+esac
+curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location \
+  "https://github.com/denoland/deno/releases/download/v2.9.8/deno-$deno_arch-unknown-linux-gnu.zip" \
+  -o "$tools_dir/deno.zip"
+unzip -q "$tools_dir/deno.zip" -d "$tools_dir"
+export PATH="$tools_dir:$PATH"
+deno task setup
+deno task build

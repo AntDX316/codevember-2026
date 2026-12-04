@@ -177,17 +177,17 @@ Creating a fun, interactive three.js experience every day of November. One word,
 
 ## Quick start
 
-Install stable Rust and Node.js. Rust generates the third-party notices and serves the local preview. Next.js builds the static pages.
+Install stable Rust and Deno 2.9. Rust generates the third-party notices and serves the local preview. Next.js builds the static pages.
 
 ```bash
-npm i
-npm run build
-npm start
+deno task setup
+deno task build
+deno task start
 ```
 
 Then open <http://localhost:3000>.
 
-You need [Node.js](https://nodejs.org) 20.9 or newer, and a browser with WebGPU, such as a recent Chrome, Edge or Safari. Days fall back to WebGL2 where they can, with a simpler look.
+For the demos, use a browser with WebGPU, such as a recent Chrome, Edge or Safari. Days fall back to WebGL2 where they can, with a simpler look.
 
 ## Days
 

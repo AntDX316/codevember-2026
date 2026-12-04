@@ -89,7 +89,7 @@ fn notices() -> Result<()> {
 }
 async fn serve() -> Result<()> {
     if !Path::new("out/index.html").is_file() {
-        return Err("Run npm run build before starting the preview".into());
+        return Err("Run deno task build before starting the preview".into());
     }
     let mut port = env::var("PORT").unwrap_or_else(|_| "3000".into());
     let mut args = env::args().skip(2);
@@ -110,19 +110,36 @@ async fn serve() -> Result<()> {
     axum::serve(listener, axum::Router::new().fallback_service(files)).await?;
     Ok(())
 }
+fn next() -> tokio::process::Command {
+    let mut command = tokio::process::Command::new("deno");
+    command.args([
+        "run",
+        "-A",
+        "--node-modules-dir=manual",
+        "--frozen",
+        "node_modules/next/dist/bin/next",
+    ]);
+    command.kill_on_drop(true);
+    command
+}
+
+async fn build() -> Result<()> {
+    posters()?;
+    notices()?;
+    let status = next()
+        .arg("build")
+        .args(env::args_os().skip(2))
+        .status()
+        .await?;
+    if !status.success() {
+        return Err("Next static export failed".into());
+    }
+    Ok(())
+}
+
 async fn develop() -> Result<()> {
     posters()?;
-    let mut next = tokio::process::Command::new("deno")
-        .args([
-            "run",
-            "-A",
-            "--node-modules-dir=manual",
-            "node_modules/next/dist/bin/next",
-            "dev",
-        ])
-        .args(env::args_os().skip(2))
-        .kill_on_drop(true)
-        .spawn()?;
+    let mut next = next().arg("dev").args(env::args_os().skip(2)).spawn()?;
     let mut refresh = tokio::time::interval(Duration::from_secs(1));
     loop {
         tokio::select! {
@@ -145,6 +162,7 @@ async fn develop() -> Result<()> {
 #[tokio::main]
 async fn main() -> Result<()> {
     match env::args().nth(1).as_deref() {
+        Some("build") => build().await,
         Some("dev") => develop().await,
         Some("serve") => serve().await,
         Some("notices") => notices(),
@@ -153,7 +171,6 @@ async fn main() -> Result<()> {
             posters()?;
             notices()
         }
-        _ => Err("Use dev, prepare, posters, notices or serve".into()),
+        _ => Err("Use build, dev, prepare, posters, notices or serve".into()),
     }
 }
-

@@ -1,0 +1,9 @@
+{
+  "nodeModulesDir": "manual",
+  "tasks": {
+    "setup": "deno install --frozen --node-modules-linker=hoisted",
+    "build": "cargo run --quiet --locked -- build",
+    "dev": "cargo run --quiet --locked -- dev",
+    "start": "cargo run --quiet --locked -- serve"
+  }
+}
