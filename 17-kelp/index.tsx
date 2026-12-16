@@ -241,7 +241,7 @@ const kelp: DayDefinition = {
   },
   overview: [
     {
-      title: "The kelp",
+      title: "The Kelp",
       points: [
         "Seven giant kelp, four detailed near the start and three coarse in the haze, with forking haptera, stipes, floats and blades.",
         "Each stipe is a CPU point chain driven by water drag and float lift, held to length from the root so it never stretches.",
@@ -249,7 +249,7 @@ const kelp: DayDefinition = {
       ]
     },
     {
-      title: "The water and light",
+      title: "The Water And Light",
       points: [
         "Swell sways the water less with depth over a steady current; pointer sweeps push the water and taps send surges.",
         "Caustics are traced up to the moving surface toward the sun, and soft light shafts swing round with the sun dial.",
@@ -265,7 +265,7 @@ const kelp: DayDefinition = {
       ]
     },
     {
-      title: "The floor",
+      title: "The Floor",
       points: [
         "Scanned sand on a mesh finest near the eye, with scanned reef rocks, thousands of pebbles and surfgrass bending in the swell.",
         "Bubble positions are computed from time on the GPU with nothing sent per frame, while silt and specks give the water depth."

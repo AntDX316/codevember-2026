@@ -307,16 +307,16 @@ const day: DayDefinition = {
   ...BASE,
   look: { ...BASE.look, bloom: 0.45, bloomThreshold: 0.8 },
   settings: {
-    dissolve: { type: "action", label: "Set it alight" },
-    again: { type: "action", label: "Bring it back" }
+    dissolve: { type: "action", label: "Set It Alight" },
+    again: { type: "action", label: "Bring It Back" }
   },
-  prompt: { title: "Light it up", detail: "Click the calendar", high: true },
+  prompt: { title: "Light It Up", detail: "Click The Calendar", high: true },
   hint: "Click anywhere on the calendar to start a fire there, or drag to lay a trail of them; it burns until nothing is left. Drag off it to look around.",
   hintControls: "",
   notes: "The Codevember calendar, burning on the last day of the month. Set it alight and watch it all go.",
   overview: [
     {
-      title: "The fire",
+      title: "The Fire",
       points: [
         `Up to ${FIRES} fires, each a circle growing from where it was lit; fractal noise fixed in place makes the front ragged.`,
         "Every surface reads the same field: it toasts, chars, glows white hot at the line and is cut away, faces first.",

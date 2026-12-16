@@ -249,10 +249,10 @@ const day: DayDefinition = {
   // depth.
   passes: { ...BASE.passes, depthOfField: { ...BASE.passes!.depthOfField!, air: 1, airRate: 0.05 } },
   settings: {
-    dissolve: { type: "action", label: "Dissolve it all" },
-    again: { type: "action", label: "Bring it back" }
+    dissolve: { type: "action", label: "Dissolve It All" },
+    again: { type: "action", label: "Bring It Back" }
   },
-  prompt: { title: "Let it go", detail: "Click a day" },
+  prompt: { title: "Let It Go", detail: "Click A Day" },
   hint: "Click a day and the calendar floods with water; each tile's colour bleeds away like ink, one after another, until only the thanks is left. Bring it back from the settings.",
   notes: "The Codevember calendar let go like pigment in water, ending on a thank-you written in ink.",
   Scene

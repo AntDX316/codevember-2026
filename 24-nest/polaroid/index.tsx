@@ -863,10 +863,10 @@ const day: DayDefinition = {
   passes: { haze: false, bounce: false, overlay: true, occlusion: false, depthOfField: { range: 16 } },
   settings: {
     speed: { type: "range", label: "Speed", min: 0.5, max: 2, step: 0.05, value: 1, reset: 1 },
-    auto: { type: "toggle", label: "Auto-play", value: true },
-    next: { type: "action", label: "Next nest" }
+    auto: { type: "toggle", label: "Auto-Play", value: true },
+    next: { type: "action", label: "Next Nest" }
   },
-  prompt: { title: "Tap a chick", detail: "Or tap the sky to call Mum", low: true },
+  prompt: { title: "Tap A Chick", detail: "Or Tap The Sky To Call Mum", low: true },
   hint: "Tap a chick to set it peeping, the sky to call Mum, the developed photo to dive in. Drag to look around.",
   notes: "A nest with three chicks. Mum brings a photo instead of a worm. It develops into a nest with chicks, and the camera falls into it. It's nests all the way down.",
   Scene

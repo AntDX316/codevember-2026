@@ -53,9 +53,9 @@ export class CrashScreen extends Component<{ children: ReactNode }, { error: Err
       <div className="cv-crash" role="alert">
         <p>{explain(error).message}</p>
         <button type="button" className="cv-pill" onClick={() => window.location.reload()}>
-          Try again
+          Try Again
         </button>
-        <a href={"/"}>All days</a>
+        <a href={"/"}>All Days</a>
         <small>{explain(error).detail}</small>
       </div>
     );

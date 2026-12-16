@@ -957,13 +957,13 @@ const day: DayDefinition = {
   maxDpr: 1.5,
   passes: { bounce: false, haze: false, overlay: true, occlusion: false, depthOfField: { range: 3, air: 0.14, airRate: 0.01, sharpSky: true, blurScale: 0.25 } },
   settings: {
-    torch: { type: "action", label: isTouch() ? "Mount a torch" : "Mount a torch (T)" },
-    ladder: { type: "action", label: isTouch() ? "Carry a ladder" : "Place a ladder (L)" }
+    torch: { type: "action", label: isTouch() ? "Mount A Torch" : "Mount A Torch (T)" },
+    ladder: { type: "action", label: isTouch() ? "Carry A Ladder" : "Place A Ladder (L)" }
   },
   // (The day is loaded in the browser, so the prompt can say which controls this screen has.)
   prompt: isTouch()
-    ? { title: "Go explore the caves", detail: "Walk up to the cliff and tap it to dig · drag to look" }
-    : { title: "Go explore the caves", detail: "Walk up to the cliff and click it to dig · WASD to walk", high: true },
+    ? { title: "Go Explore The Caves", detail: "Walk up to the cliff and tap it to dig · drag to look" }
+    : { title: "Go Explore The Caves", detail: "Walk up to the cliff and click it to dig · WASD to walk", high: true },
   Overlay,
   hint: "Walk up to the cliff and click its face to dig in (the ground outside won't give); once you're in the rock, dig any way, down too. T or a right click mounts one of your 60 torches. L takes one of 5 ladders: lean it on a wall up to a ledge or an opening, walk into it to climb, right click it to take it back. P raises a camera: hold Shift to line up a shot and click or Space to take it. The rock goes on for ever, and so do the caverns.",
   // Burrow's own controls in place of the default orbit-and-fly line.
@@ -971,7 +971,7 @@ const day: DayDefinition = {
   notes: "A granite cliff in a forest clearing at midday. Walk up and dig in with a pick, light your way with torches, and break into what the rock has hidden.",
   overview: [
     {
-      title: "Endless rock",
+      title: "Endless Rock",
       points: [
         "A signed field with no edge: a cliff, its plateau and the ground, sampled at 20 cm in 6.4 m chunks as you come near.",
         "Workers mesh the nearest chunks by surface nets; every dig is kept as a sparse edit, so tunnels come back as left.",

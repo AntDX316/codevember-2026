@@ -101,7 +101,7 @@ export function Compass() {
           .cv-caustic-compass .label { font-size: 10px; }
         }
       `}</style>
-      <div ref={dial} className="dial" role="slider" aria-label="Direction of the light" aria-valuemin={0} aria-valuemax={359} aria-valuenow={shown}>
+      <div ref={dial} className="dial" role="slider" aria-label="Direction Of The Light" aria-valuemin={0} aria-valuemax={359} aria-valuenow={shown}>
         <svg viewBox={`0 0 ${SIZE} ${SIZE}`} width="100%" height="100%">
           <defs>
             <radialGradient id="cv-sun-glow">

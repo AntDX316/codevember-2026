@@ -289,7 +289,7 @@ const silk: Variant = {
       label: "Pattern",
       value: "eight",
       options: [
-        { value: "eight", label: "Figure eight" },
+        { value: "eight", label: "Figure Eight" },
         { value: "helix", label: "Helix" },
         { value: "chaotic", label: "Wild" }
       ]
@@ -299,14 +299,14 @@ const silk: Variant = {
       label: "Silk",
       value: "gold",
       options: [
-        { value: "gold", label: "Raw silk", swatch: [COLOURS.gold] },
+        { value: "gold", label: "Raw Silk", swatch: [COLOURS.gold] },
         { value: "white", label: "White", swatch: [COLOURS.white] },
         { value: "rose", label: "Rose", swatch: [COLOURS.rose] },
         { value: "moon", label: "Moonlight", swatch: [COLOURS.moon] }
       ]
     },
     silkGlow: { type: "range", label: "Glow", min: 0, max: 2, step: 0.01, value: 1, reset: 1 },
-    silkFresh: { type: "action", label: "Start fresh" }
+    silkFresh: { type: "action", label: "Start Fresh" }
   },
   view: { position: [0, 0.35, 5.6], target: [0, 0, 0], fov: 34 },
   look: { background: "#08070a", exposure: 0.95, bloom: 0.18, bloomThreshold: 1.1, ao: 0.6, aoRadius: 0.15, vignette: 0.5, grain: 0.02 },

@@ -438,7 +438,7 @@ const chrysalis: Variant = {
   Scene,
   settings: {
     chrysalisSkin: { type: "choice", label: "Skin", options: SKIN_OPTIONS, value: "jade" },
-    chrysalisTaps: { type: "range", label: "Taps to hatch", min: 2, max: MAX_TAPS, step: 1, value: 5 },
+    chrysalisTaps: { type: "range", label: "Taps To Hatch", min: 2, max: MAX_TAPS, step: 1, value: 5 },
     chrysalisRegrow: { type: "action", label: "Regrow" }
   },
   view: { position: [0.9, 0.6, 5.5], target: [0, 0.32, 0], fov: 34 },

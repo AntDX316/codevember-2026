@@ -538,7 +538,7 @@ export default function HubStage({ day, onStep }: { day: CodevemberDay | null; o
           <button type="button" className="cv-pill" onClick={() => window.location.reload()}>
             Reload
           </button>
-          <a href={"/"}>All days</a>
+          <a href={"/"}>All Days</a>
         </div>
       ) : null}
 

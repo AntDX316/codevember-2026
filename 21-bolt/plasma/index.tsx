@@ -638,7 +638,7 @@ const day: DayDefinition = {
     hands: { type: "toggle", label: "IRL Hands", value: false, when: { setting: "desk", is: true } }
   },
   phoneDock: ["room", "storm"],
-  prompt: { title: "Touch the glass", detail: "Drag off the globe to spin round it", low: true },
+  prompt: { title: "Touch The Glass", detail: "Drag off the globe to spin round it", low: true },
   hint: "Touch the glass and the lightning swings to your fingertip; drag to lead it, or use several fingers on a phone. Drag anywhere off the globe to spin all the way round it; on a computer, right-drag (or Shift-drag) pans. Turn on IRL Hands to touch it with your real fingers through the camera: the tracking runs on this device and nothing is uploaded.",
   notes: "A plasma globe floating in a dark room it lights itself: filaments writhe from the electrode to the glass and gather to your fingertip.",
   Scene

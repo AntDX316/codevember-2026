@@ -274,12 +274,12 @@ const day: DayDefinition = {
     }
   },
   phonePills: ["palette"],
-  prompt: { title: "Tap to ring it", detail: "Hold to sustain · drag to turn", high: true },
+  prompt: { title: "Tap To Ring It", detail: "Hold to sustain · drag to turn", high: true },
   hint: "Tap to ring a new tone; hold to sustain it. Drag to turn.",
   notes: "Cymatics in three dimensions: a ball of dust in a standing wave. Each tone shakes the dust off the moving parts of the wave onto the still ones, drawing its shape.",
   overview: [
     {
-      title: "The wave",
+      title: "The Wave",
       points: [
         "Six modes, each one formula: concentric shells rippled by an angular harmonic into petals, some with a gyroid or Schwarz lattice, some twisted into spirals.",
         "Each point is shaken in proportion to how hard the wave moves where it sits, and slides down its slope to the nearest still surface, as sand on a Chladni plate."

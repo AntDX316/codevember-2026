@@ -291,10 +291,10 @@ const day: DayDefinition = {
   // temporal filter to follow and would smear.
   passes: { ...BASE.passes, temporal: false },
   settings: {
-    dissolve: { type: "action", label: "Dissolve it all" },
-    again: { type: "action", label: "Bring it back" }
+    dissolve: { type: "action", label: "Dissolve It All" },
+    again: { type: "action", label: "Bring It Back" }
   },
-  prompt: { title: "Sweep it away", detail: "Drag across the calendar" },
+  prompt: { title: "Sweep It Away", detail: "Drag Across The Calendar" },
   hint: "Drag across the calendar and each tile you sweep crumbles into sand in its own poster's colours, carried off on the wind; when it has all gone, the dust has something to say. Drag through the dust to stir it.",
   notes: "The whole month's calendar, swept away into sand that gathers into a thank-you.",
   overview: [

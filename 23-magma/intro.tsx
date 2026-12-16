@@ -4,7 +4,7 @@
 // a second after the loader has gone, the view eases in to the day's own starting view, close on the pocket. Only
 // once a page load: a remount (a new tier, coming back to the day) starts where the view now is. Any touch of the
 // controls (a drag, a scroll, a key) or a bite stops it at once and hands the view over; with reduced motion it cuts
-// straight to the start. The "Take a bite" prompt waits until the view has settled.
+// straight to the start. The "Take A Bite" prompt waits until the view has settled.
 
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";

@@ -542,7 +542,7 @@ const tangle: DayDefinition = {
     haze: { type: "range", label: "Haze", min: 0, max: 2.5, step: 0.01, value: 1 },
     cords: { type: "range", label: "Cords", min: 3, max: 12, step: 1, value: 7 },
     thickness: { type: "range", label: "Thickness", min: 0.6, max: 1.6, step: 0.05, value: 1 },
-    retangle: { type: "action", label: "Re-tangle" }
+    retangle: { type: "action", label: "Re-Tangle" }
   },
   notes: "Lacquered cords knotted together in a beam of light. Pull any loose end and the whole tangle answers.",
   hint: "Pull a cord. Throw a bead.",

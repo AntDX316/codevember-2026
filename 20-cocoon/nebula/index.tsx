@@ -258,7 +258,7 @@ const variant: Variant = {
       options: Object.entries(PALETTES).map(([value, p]) => ({ value, label: p.label, swatch: [p.outer, p.inner] }))
     },
     nebulaDensity: { type: "range", label: "Density", min: 0.3, max: 2, step: 0.05, value: 1, reset: 1 },
-    nebulaStar: { type: "range", label: "Star brightness", short: "Star", min: 0, max: 2.5, step: 0.05, value: 1, reset: 1 },
+    nebulaStar: { type: "range", label: "Star Brightness", short: "Star", min: 0, max: 2.5, step: 0.05, value: 1, reset: 1 },
     nebulaHeartbeat: { type: "action", label: "Heartbeat" }
   },
   view: { position: [0.6, 0.55, 7.3], target: [0, 0, 0], fov: 36 },
@@ -268,7 +268,7 @@ const variant: Variant = {
     "A cocoon of glowing gas and dust round a newborn star, raymarched: the star's light scattered through the cloud and shadowed by it, filaments and dark lanes churning slowly, and a shock front running out with every heartbeat.",
   overview: [
     {
-      title: "The cloud",
+      title: "The Cloud",
       points: [
         "One baked, tiling cube of noise, read through a slowly drifting warp, so filaments fold and churn without the cost of working noise out at every step.",
         "An egg-shaped shell hollowed round the star, with filaments where the noise folds into ridges and dust lanes that absorb rather than glow."

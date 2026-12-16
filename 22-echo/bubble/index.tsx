@@ -226,9 +226,9 @@ const day: DayDefinition = {
   look: { background: "#020203", exposure: 1, bloom: 0.45, bloomThreshold: 0.7, gi: 0, ao: 0, vignette: 0.55, grain: 0.016, haze: 0 },
   passes: { bounce: false, haze: false, overlay: true, occlusion: false, temporal: false },
   settings: {
-    age: { type: "range", label: "Film age", min: 0, max: 1, step: 0.01, value: 0.45, reset: 0.45 }
+    age: { type: "range", label: "Film Age", min: 0, max: 1, step: 0.01, value: 0.45, reset: 0.45 }
   },
-  prompt: { title: "Tap the bubble", detail: "Hold to make it hum", high: true },
+  prompt: { title: "Tap The Bubble", detail: "Hold To Make It Hum", high: true },
   hint: "Tap the bubble to ring it; hold to hum a tone. Drag around it to turn.",
   notes: "A soap bubble rung like a drum: each tap's ring stirs the film's colours as it races round, closes on the far side and echoes home.",
   overview: [

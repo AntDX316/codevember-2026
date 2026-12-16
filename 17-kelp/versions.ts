@@ -50,7 +50,7 @@ export type Look = {
 
 export const LOOKS: Record<Version, Look> = {
   forest: {
-    label: "Kelp forest",
+    label: "Kelp Forest",
     swatch: ["#9a7a2a", "#2d7f7a"],
     shallow: "#5fb3a4",
     deep: "#0a2730",

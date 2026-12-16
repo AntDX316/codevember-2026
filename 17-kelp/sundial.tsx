@@ -111,7 +111,7 @@ export function SunDial() {
           .cv-kelp-sun .label { font-size: 10px; }
         }
       `}</style>
-      <div ref={dial} className="dial" role="slider" aria-label="Where the sun is" aria-valuemin={LOW} aria-valuemax={HIGH} aria-valuenow={Math.round(value.seen)}>
+      <div ref={dial} className="dial" role="slider" aria-label="Where The Sun Is" aria-valuemin={LOW} aria-valuemax={HIGH} aria-valuenow={Math.round(value.seen)}>
         <svg viewBox={`0 0 ${SIZE} ${SIZE}`} width="100%" height="100%">
           <defs>
             <radialGradient id="cv-kelp-sun-glow">

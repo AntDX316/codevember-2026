@@ -534,12 +534,12 @@ const day: DayDefinition = {
   autoFloor: "medium",
   settings: {
     refill: { type: "action", label: "Reset" },
-    wind: { type: "range", label: "Wind strength", min: 0.3, max: 2, step: 0.01, value: 1, reset: 1 },
-    growth: { type: "range", label: "Glass growth speed", min: 0.2, max: 2, step: 0.01, value: 1, reset: 1 }
+    wind: { type: "range", label: "Wind Strength", min: 0.3, max: 2, step: 0.01, value: 1, reset: 1 },
+    growth: { type: "range", label: "Glass Growth Speed", min: 0.2, max: 2, step: 0.01, value: 1, reset: 1 }
   },
   phonePills: ["refill"],
   // Above the specimen on a desktop; on a phone, small in the top left, clear of it.
-  prompt: { title: "Tap the sand to strike it", detail: "Then swipe to blow the sand away", ...(PHONE ? { low: true } : { high: true }) },
+  prompt: { title: "Tap The Sand To Strike It", detail: "Then Swipe To Blow The Sand Away", ...(PHONE ? { low: true } : { high: true }) },
   hint: "Tap the sand to call down lightning: it fuses a root of glass through the core. Then swipe across the sand to blow it away and find the glass. Reset pours the sand back for a new strike.",
   notes: "A fulgurite: lightning frozen in glass. A core of desert sand is struck, and the wind uncovers the branching glass the bolt left behind.",
   overview: [

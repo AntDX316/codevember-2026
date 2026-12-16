@@ -94,16 +94,16 @@ export function ShareButton({ day }: { day: CodevemberDay }) {
             transition={{ type: "spring", stiffness: 460, damping: 32 }}
           >
             <a role="menuitem" href={post.x} target="_blank" rel="noreferrer" onClick={() => (track("share-x"), setOpen(false))}>
-              <XIcon /> Post on X
+              <XIcon /> Post On X
             </a>
             <a role="menuitem" href={post.linkedin} target="_blank" rel="noreferrer" onClick={() => (track("share-linkedin"), setOpen(false))}>
-              <LinkedInIcon /> Post on LinkedIn
+              <LinkedInIcon /> Post On LinkedIn
             </a>
             <button type="button" role="menuitem" onClick={copy}>
               <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
                 <path d="M6.5 9.5l3-3M7 4.5l1-1a2.8 2.8 0 0 1 4 4l-1 1M9 11.5l-1 1a2.8 2.8 0 0 1-4-4l1-1" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
               </svg>
-              {copied ? "Copied" : "Copy link"}
+              {copied ? "Copied" : "Copy Link"}
             </button>
             {native ? (
               <button

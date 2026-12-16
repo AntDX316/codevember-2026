@@ -268,11 +268,11 @@ const day: DayDefinition = {
       ]
     },
     gain: { type: "range", label: "Gain", min: 0.3, max: 2.5, step: 0.01, value: 1, reset: 1 },
-    trail: { type: "range", label: "Slices fade over (s)", short: "Fade", min: 5, max: 120, step: 1, value: 45, reset: 45 },
-    clear: { type: "action", label: "Clear slices" }
+    trail: { type: "range", label: "Slices Fade Over (s)", short: "Fade", min: 5, max: 120, step: 1, value: 45, reset: 45 },
+    clear: { type: "action", label: "Clear Slices" }
   },
   phonePills: ["tint", "clear"],
-  prompt: { title: "Drag the beam through the dark", detail: "Sweep it to find what is hiding", high: true },
+  prompt: { title: "Drag The Beam Through The Dark", detail: "Sweep It To Find What Is Hiding", high: true },
   hint: "Drag across to rock the beam through the dark, up and down to turn it. Each sweep leaves glowing slices behind.",
   notes: "An ultrasound probe over dark water. Its pulses come back as grainy echoes wherever they cross a surface, and sweeping it leaves slices that build up something hidden.",
   overview: [

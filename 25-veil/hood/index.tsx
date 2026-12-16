@@ -199,7 +199,7 @@ const day: DayDefinition = {
     draught: { type: "range", label: "Draught", min: 0, max: 2, step: 0.01, value: 0.6, reset: 0.6 }
   },
   phoneDock: ["draught"],
-  prompt: { title: "Lift the veil", detail: "Take hold of it and draw it aside", low: true },
+  prompt: { title: "Lift The Veil", detail: "Take hold of it and draw it aside", low: true },
   hint: "Take hold of the veil and lift it or draw it aside; let go and it falls back. It stirs as she breathes.",
   notes: "A figure in a deep black hood, close, in the dark: nothing inside the hood but shadow, behind a sheer black veil that stirs as she breathes.",
   Scene

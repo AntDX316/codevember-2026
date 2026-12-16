@@ -488,12 +488,12 @@ const mirage: DayDefinition = {
       value: "sahara",
       options: STYLES
     },
-    reset: { type: "action", label: "Start again" }
+    reset: { type: "action", label: "Start Again" }
   },
   phonePills: ["style", "reset"],
   overview: [
     {
-      title: "Sand and water",
+      title: "Sand And Water",
       points: [
         "A heightfield of sand, water and wetness runs in WebGPU compute; the hand turns sand to water that flows by the pipe method.",
         "Water is lit per pixel with ripples, traced reflections, a depth-darkened bed and caustics."
@@ -507,14 +507,14 @@ const mirage: DayDefinition = {
       ]
     },
     {
-      title: "Palms and animals",
+      title: "Palms And Animals",
       points: [
         "Seven kinds of palm sprout, turn woody and leaf out, with fronds built leaflet by leaflet.",
         "Flamingos and camels are single skins of blended rods meshed by surface nets, skinned on the GPU."
       ]
     },
     {
-      title: "Sky and the mirage",
+      title: "Sky And The Mirage",
       points: [
         "A ray-marched wall round the patch bends the far dunes into Fata Morgana towers; light shafts march against depth.",
         "Depth of field focuses like an eye, reading the depth of whatever sits at the centre of the frame."

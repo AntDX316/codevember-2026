@@ -298,11 +298,11 @@ const day: DayDefinition = {
   extents: { centre: [0, 0, 0], radius: 12, color: "#6fa8ff" },
   look: { background: "#000000", exposure: 1, bloom: 0.6, bloomThreshold: 0.85, gi: 0, ao: 0, vignette: 0.65, grain: 0.02, haze: 0 },
   passes: { bounce: false, haze: false, overlay: true, occlusion: false, temporal: false },
-  prompt: { title: "Tap the dark", detail: "Hold to sing a tone; drag outside to turn", low: true },
+  prompt: { title: "Tap The Dark", detail: "Hold to sing a tone; drag outside to turn", low: true },
   hint: "Tap anywhere in the mist to place a beacon: it pings, and its waves reveal the hidden form as they pass. Hold for a steady tone and drag to carry it. Two or three beacons interfere: crests that meet glow, crests that meet troughs cancel.",
   notes: "A dark mist with a shape hidden in it, seen only where sound waves from your beacons cross it and each other.",
   overview: [
-    { title: "Waves", points: ["Each beacon's waves are summed as signed pressure, so crests add and cancel: true interference, not overlays", "Echoes leave the point of the form each sound meets first, delayed by the trip"] },
+    { title: "Waves", points: ["Each Beacon's waves are summed as signed pressure, so crests add and cancel: true interference, not overlays", "Echoes leave the point of the form each sound meets first, delayed by the trip"] },
     { title: "Rendering", points: ["A compute pass lights up to 260k mist specks from the field each frame", "The form is matte black, lit only by the field at its surface: contours and a fading afterglow"] }
   ],
   Scene

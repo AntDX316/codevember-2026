@@ -185,7 +185,7 @@ const day: DayDefinition = {
   extents: { centre: [0, 0, 0], radius: 14, color: "#d8c3a8" },
   look: { background: "#030307", exposure: 1, bloom: 0.55, bloomThreshold: 0.75, gi: 0, ao: 0, vignette: 0.6, grain: 0.02, haze: 0 },
   passes: { bounce: false, haze: false, overlay: true, occlusion: false, temporal: false },
-  prompt: { title: "Tap the blob", detail: "Hold to sing; drag around it to turn", low: true },
+  prompt: { title: "Tap The Blob", detail: "Hold to sing; drag around it to turn", low: true },
   hint: "Tap the blob to call to it: it answers in echoes, ghost shells of its own shape that spread and fall to dust. Hold for a long note.",
   notes: "A churning blob in the dark whose every call leaves echoes: ghosts of the shape it had when it spoke, spreading and coming apart into dust.",
   overview: [

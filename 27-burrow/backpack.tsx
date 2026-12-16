@@ -397,7 +397,7 @@ export function Backpack() {
       <div className={`burrow-torch-count ${out ? "out" : ""}`} aria-live="polite">
         <TorchIcon />
         {out ? (
-          "No torches left"
+          "No Torches Left"
         ) : (
           <>
             Torches <b>{supply.left}</b>
@@ -405,7 +405,7 @@ export function Backpack() {
         )}
       </div>
       <div className="burrow-dock" {...block}>
-        <button type="button" className="burrow-pack-button burrow-shutter" onClick={() => viewfinder.toggle()} aria-label="Raise the camera (P)" title="Raise the camera (P)">
+        <button type="button" className="burrow-pack-button burrow-shutter" onClick={() => viewfinder.toggle()} aria-label="Raise The Camera (P)" title="Raise The Camera (P)">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" />
             <circle cx="12" cy="13" r="3.6" />
@@ -435,24 +435,24 @@ export function Backpack() {
         </button>
       </div>
       <div className="burrow-touch" {...block}>
-        <button type="button" className={out ? "out" : undefined} onClick={() => touchActions.torch()} aria-label={out ? "No torches left" : "Mount a torch where you look"}>
+        <button type="button" className={out ? "out" : undefined} onClick={() => touchActions.torch()} aria-label={out ? "No Torches Left" : "Mount A Torch Where You Look"}>
           <TorchIcon size={22} />
           <span>Torch</span>
           <b>{supply.left}</b>
         </button>
-        <button type="button" className={ladders.placing ? "on" : ladders.left <= 0 ? "out" : undefined} onClick={() => ladders.toggle()} aria-pressed={ladders.placing} aria-label={ladders.placing ? "Put the ladder away" : "Carry a ladder"}>
+        <button type="button" className={ladders.placing ? "on" : ladders.left <= 0 ? "out" : undefined} onClick={() => ladders.toggle()} aria-pressed={ladders.placing} aria-label={ladders.placing ? "Put The Ladder Away" : "Carry A Ladder"}>
           <LadderIcon size={22} />
           <span>{ladders.placing ? "Cancel" : "Ladder"}</span>
           <b>{ladders.left}</b>
         </button>
-        <button type="button" onClick={() => viewfinder.toggle()} aria-label="Raise the camera">
+        <button type="button" onClick={() => viewfinder.toggle()} aria-label="Raise The Camera">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" />
             <circle cx="12" cy="13" r="3.6" />
           </svg>
           <span>Camera</span>
         </button>
-        <button type="button" data-burrow-pack="" onClick={() => show("pack")} aria-expanded={open} aria-label="Backpack and photos">
+        <button type="button" data-burrow-pack="" onClick={() => show("pack")} aria-expanded={open} aria-label="Backpack And Photos">
           <svg key={`tbag${last?.at ?? 0}`} className={last ? "burrow-bump" : undefined} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M8 6V5a4 4 0 0 1 8 0v1" />
             <rect x="4" y="6" width="16" height="15" rx="4" />
@@ -486,7 +486,7 @@ export function Backpack() {
               <p>{touch ? "What you have dug out of the rock. Tap one to look at it closely." : "What you have dug out of the rock. Click one to look at it closely. I or Tab to close."}</p>
               <div className={`burrow-pack-torches ${out ? "out" : ""}`}>
                 <TorchIcon />
-                {out ? "No torches left" : `${supply.left} torch${supply.left === 1 ? "" : "es"}`}
+                {out ? "No Torches Left" : `${supply.left} torch${supply.left === 1 ? "" : "es"}`}
                 <small>{out ? "Find a lost explorer's camp for more" : touch ? "Torch button, or hold on a wall" : "T or right click to mount"}</small>
               </div>
               {found.length ? (

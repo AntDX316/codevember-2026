@@ -17,7 +17,7 @@ export const about = {
   hint: "Pick Ember, Cubes or Dust at the top right. Ember: click anywhere on the month to set it alight, and move over the embers. Cubes: click any day and the rest follow it down; sweep the pointer through the cubes. Dust: hover a day, drag to turn the month, click a day to turn it all to dust. Each comes back on its own after the thank-you.",
   overview: [
     {
-      title: "The calendar itself",
+      title: "The Calendar Itself",
       points: [
         "Day 30 opens the hub's own 3D calendar, the one every day is reached from, and takes it apart from inside: each version hooks the calendar's tiles and frame rather than drawing a copy.",
         "A menu at the top right picks Ember, Cubes or Dust. All three are loaded, built and warmed behind the loader and kept, so switching hands the calendar from one to the next with nothing left to compile; only the one picked draws or listens."
@@ -31,7 +31,7 @@ export const about = {
       ]
     },
     {
-      title: "Dust and Ember",
+      title: "Dust And Ember",
       points: [
         "Dust: over 160,000 grains in one compute pass a frame, freed as a noise front eats each surface, carried on curl-noise wind and stirred by the pointer.",
         "Ember: fires grow from where the calendar is lit, their fronts made ragged by fixed fractal noise; every surface toasts, chars, glows white hot at the line and is cut away, shedding sparks, ash and smoke."

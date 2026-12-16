@@ -290,10 +290,10 @@ function Scene() {
 const day: DayDefinition = {
   ...BASE,
   settings: {
-    dissolve: { type: "action", label: "Let them all go" },
-    again: { type: "action", label: "Bring it back" }
+    dissolve: { type: "action", label: "Let Them All Go" },
+    again: { type: "action", label: "Bring It Back" }
   },
-  prompt: { title: "Set them free", detail: "Touch a day" },
+  prompt: { title: "Set Them Free", detail: "Touch A Day" },
   hint: "Pass over a day, or tap it, and its face flies away as paper butterflies; when every day has flown, they come back with a message. Drag anywhere else to look around.",
   notes: "The month's calendar, cut into paper butterflies that fly away one day at a time and come back to say thank you.",
   Scene

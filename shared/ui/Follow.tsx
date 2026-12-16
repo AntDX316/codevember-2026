@@ -154,10 +154,10 @@ export function FollowCard({ dayNumber }: { dayNumber: number }) {
             <strong>Follow Adam for more</strong>
             <span>A new 3D experience every day{left > 0 ? `, ${left} to go` : ""}.</span>
           </p>
-          <a className="cv-follow-link" href={X_URL} target="_blank" rel="noreferrer" aria-label="Follow Adam on X" onClick={() => track("follow-card-x")}>
+          <a className="cv-follow-link" href={X_URL} target="_blank" rel="noreferrer" aria-label="Follow Adam On X" onClick={() => track("follow-card-x")}>
             <XIcon size={15} />
           </a>
-          <a className="cv-follow-link" href={LINKEDIN_URL} target="_blank" rel="noreferrer" aria-label="Follow Adam on LinkedIn" onClick={() => track("follow-card-linkedin")}>
+          <a className="cv-follow-link" href={LINKEDIN_URL} target="_blank" rel="noreferrer" aria-label="Follow Adam On LinkedIn" onClick={() => track("follow-card-linkedin")}>
             <LinkedInIcon size={15} />
           </a>
           <button type="button" className="cv-follow-close" aria-label="Close" onClick={() => (track("follow-closed"), followPrompt.hide())}>

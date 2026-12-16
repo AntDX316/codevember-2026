@@ -210,7 +210,7 @@ function Buttons() {
       <Pad label="Bigger" hidden={!sized} repeat onPress={() => touchActions.resize(1.06)}>
         <b>+</b>
       </Pad>
-      {held ? <Pad label="Let go" onPress={() => touchActions.drop()} /> : <Pad label="Peel" hidden={!aimed} onPress={() => touchActions.peel()} />}
+      {held ? <Pad label="Let Go" onPress={() => touchActions.drop()} /> : <Pad label="Peel" hidden={!aimed} onPress={() => touchActions.peel()} />}
       <Pad label="Shut" hidden={!aimed || held} onPress={() => touchActions.shut()} />
       <Pad label={held ? "Throw" : "Portal"} main onPress={() => (held ? touchActions.fire() : touchActions.summon())} />
       <Pad label="Jump" onPress={() => touchActions.jump(true)} onRelease={() => touchActions.jump(false)} />

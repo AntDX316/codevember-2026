@@ -72,7 +72,7 @@ export const LOOKS: Record<Version, Look> = {
     bloom: 0.45
   },
   golden: {
-    label: "Golden silk",
+    label: "Golden Silk",
     swatch: ["#e8b92c", "#1f5a3a"],
     spokes: 44,
     turns: 46,

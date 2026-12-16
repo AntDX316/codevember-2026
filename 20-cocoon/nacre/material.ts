@@ -57,7 +57,7 @@ export const PALETTES: Record<string, Palette> = {
     swatch: ["#cfd8d6", "#8fb4b8"]
   },
   pearl: {
-    label: "Pearl white",
+    label: "Pearl White",
     layers: ["#e2ddd6", "#dfd9d3", "#e4ded6", "#ddd8d4", "#e3dcd5", "#dfdad5", "#e5e0d9"],
     accent: "#d9cfc6",
     sheen: "#fff4ea",

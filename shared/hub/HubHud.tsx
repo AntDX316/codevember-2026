@@ -19,7 +19,7 @@ export function HubHud() {
       <div className="cv-hub-actions">
         {view === "3d" ? (
           <button type="button" className="cv-pill" aria-pressed={soundOn} onClick={() => sound.toggle()}>
-            {soundOn ? "Sound on" : "Sound off"}
+            {soundOn ? "Sound On" : "Sound Off"}
           </button>
         ) : null}
         <button type="button" className="cv-pill" disabled={moving} onClick={() => requestView(view === "2d" ? "3d" : "2d")}>
@@ -30,7 +30,7 @@ export function HubHud() {
         {touch ? "Drag to look · tap a portal to walk in" : "WASD to walk · Shift to run · drag to look · walk into a portal"}
       </p>
       <PortalTip touch={touch} go="walk in" />
-      <nav className="cv-hub-links" aria-label="Codevember days">
+      <nav className="cv-hub-links" aria-label="Codevember Days">
         <h1>Codevember</h1>
         <ol>
           {days.filter((day) => day.live).map((day) => (

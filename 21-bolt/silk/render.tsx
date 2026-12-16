@@ -49,7 +49,7 @@ export type Silk = { label: string; warp: string; weft: string; selvedge: string
 export const SILKS: Record<string, Silk> = {
   ember: { label: "Ember", warp: "#5e0716", weft: "#d8862a", selvedge: "#e8c27a", light: "#ffe6cc", halo: "#170e0b" },
   peacock: { label: "Peacock", warp: "#0b7a84", weft: "#6a2aa6", selvedge: "#d6c08a", light: "#e4ecff", halo: "#141a24" },
-  rose: { label: "Rose gold", warp: "#9a2f58", weft: "#cf9a5a", selvedge: "#f2dcae", light: "#ffe8d8", halo: "#171012" },
+  rose: { label: "Rose Gold", warp: "#9a2f58", weft: "#cf9a5a", selvedge: "#f2dcae", light: "#ffe8d8", halo: "#171012" },
   pearl: { label: "Pearl", warp: "#8f99a8", weft: "#c9b48c", selvedge: "#a8b4c4", light: "#f4f0ea", halo: "#121212" }
 };
 

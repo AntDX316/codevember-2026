@@ -1334,7 +1334,7 @@ const moss: DayDefinition = {
     },
     rain: { type: "range", label: "Rain", min: 0, max: 1, step: 0.01, value: 0.35 },
     gravity: { type: "range", label: "Gravity", min: -1, max: 2, step: 0.01, value: 1 },
-    focus: { type: "range", label: "Depth of field", min: 0, max: 4, step: 0.01, value: 3 }
+    focus: { type: "range", label: "Depth Of Field", min: 0, max: 4, step: 0.01, value: 3 }
   },
   notes: "A mossy ledge high on a cliff, in the rain. Lean in close to the moss, or pick up a rock and send it over the edge.",
   hint: "Get close to the moss. Carry a stone, or send one over the edge. The rocks hang in the air until you turn gravity back up.",
@@ -1361,7 +1361,7 @@ const moss: DayDefinition = {
       ]
     },
     {
-      title: "Lighting and materials",
+      title: "Lighting And Materials",
       points: [
         "Pools use a planar reflector at 0.45 resolution, with rain rings from a hashed cell grid perturbing it.",
         "Reflections see cheap stand-in moss on their own layer, because the real fibres are too many to draw twice."

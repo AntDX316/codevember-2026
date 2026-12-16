@@ -80,7 +80,7 @@ const nacre: Variant = {
     nacreIridescence: { type: "range", label: "Iridescence", min: 0, max: 1, step: 0.01, value: 0.85, reset: 0.85 },
     nacreSound: {
       type: "choice",
-      label: "Peel sound",
+      label: "Peel Sound",
       value: "porcelain",
       options: [
         { value: "porcelain", label: "Porcelain" },
@@ -110,7 +110,7 @@ const nacre: Variant = {
       ]
     },
     {
-      title: "Drifting and regrowing",
+      title: "Drifting And Regrowing",
       points: [
         "Free pieces drift like petals, held back by the air, slide off the cocoon and fade as they sink below it.",
         "Once the pearl is bare its light wells up, and after a while every shell grows back, innermost first, each laid down from the bottom up."

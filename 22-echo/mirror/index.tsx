@@ -410,7 +410,7 @@ const day: DayDefinition = {
       value: "6"
     }
   },
-  prompt: { title: "Tap the bubble", detail: "Hold to pump it", ...(PHONE ? { low: true } : { high: true }) },
+  prompt: { title: "Tap The Bubble", detail: "Hold To Pump It", ...(PHONE ? { low: true } : { high: true }) },
   hint: "Tap the bubble to throw a GPU at it; hold to pump it up. Drag to look round the mirrors.",
   notes: "The AI bubble in a hall of mirrors. Throw a GPU at it, and the pop echoes out through the reflections, one ring of copies after another.",
   Scene

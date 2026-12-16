@@ -274,7 +274,7 @@ const day: DayDefinition = {
     dustStyle: { type: "choice", label: "Dust", value: "flecks", options: DUST_STYLES }
   },
   phonePills: ["dustStyle"],
-  prompt: { title: "Tap the stone", detail: "Hold to make it hum", ...(PHONE ? { low: true } : { high: true }) },
+  prompt: { title: "Tap The Stone", detail: "Hold To Make It Hum", ...(PHONE ? { low: true } : { high: true }) },
   hint: "Tap the stone: a ring runs round it, shaking off its dust, meets itself on the far side and echoes back. Hold to make it hum.",
   notes: "A dust-coated stone struck in the dark: each ring runs round it, sheds a layer of sparks, and echoes back weaker until the dust settles again.",
   overview: [

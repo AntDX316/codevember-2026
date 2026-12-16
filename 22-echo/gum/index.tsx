@@ -231,7 +231,7 @@ const day: DayDefinition = {
   extents: { centre: [0, 1, 0], radius: 14, color: "#f4f2ee" },
   look: { background: "#000000", exposure: 1.05, bloom: 0.25, bloomThreshold: 1.4, gi: 0, ao: 0.45, aoRadius: 0.35, vignette: 0.24, grain: 0.014, haze: 0 },
   passes: { bounce: false, haze: false, overlay: true, ...(typeof window !== "undefined" && window.location.search.includes("noocc") ? { occlusion: false as const } : {}) },
-  prompt: { title: "Tap the AI bubble", detail: "Hold to blow it bigger", high: true },
+  prompt: { title: "Tap The AI Bubble", detail: "Hold To Blow It Bigger", high: true },
   hint: "Tap the gum to pop it; hold to blow it bigger. Drag to look round.",
   notes: "The AI bubble, blown in bubblegum, pops in a tiled hall: the snap races round the tiles and comes back, again and again.",
   overview: [

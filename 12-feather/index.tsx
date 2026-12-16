@@ -27,11 +27,11 @@ const feather: DayDefinition = {
     flapping: { type: "toggle", label: "Flap", value: false, sides: ["Glide", "Fly"] },
     pace: { type: "range", label: "Speed", min: 0.2, max: 1, step: 0.01, value: 1 },
     flock: { type: "range", label: "Birds", min: 1, max: 5, phoneMax: 3, step: 1, value: 1 },
-    bones: { type: "toggle", label: "X-ray bones", value: true },
-    airflow: { type: "toggle", label: "Airflow simulation", value: false },
+    bones: { type: "toggle", label: "X-Ray Bones", value: true },
+    airflow: { type: "toggle", label: "Airflow Simulation", value: false },
     airStyle: {
       type: "choice",
-      label: "Air shown as",
+      label: "Air Shown As",
       value: "streamlines",
       options: [
         { value: "streamlines", label: "Streamlines" },
@@ -50,7 +50,7 @@ const feather: DayDefinition = {
         { value: "kestrel", label: "Kestrel" }
       ]
     },
-    rouse: { type: "action", label: "Shake out" }
+    rouse: { type: "action", label: "Shake Out" }
   },
   hint: "Drag a wing to fold and open it. Grab the ball at the neck to carry the body while the wingtips stay put. Switch to Fly to see it beat its wings.",
   notes: "A pair of bird's wings built from the bone out: a skinned skeleton you can pose, and every feather on the bone it grows from.",

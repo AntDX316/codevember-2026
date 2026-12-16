@@ -796,13 +796,13 @@ const shatter: DayDefinition = {
     },
     impact: { type: "range", label: "Impact", min: 0.12, max: 0.9, step: 0.01, value: 0.42 },
     gravity: { type: "range", label: "Gravity", min: -1, max: 1.6, step: 0.01, value: 1 },
-    pieces: { type: "range", label: "Piece size", min: PIECES.min, max: PIECES.max, step: PIECES.step, value: 1 },
-    shatterAll: { type: "action", label: "Break all of it" },
-    mend: { type: "action", label: "Mend the sky" }
+    pieces: { type: "range", label: "Piece Size", min: PIECES.min, max: PIECES.max, step: PIECES.step, value: 1 },
+    shatterAll: { type: "action", label: "Break All Of It" },
+    mend: { type: "action", label: "Mend The Sky" }
   },
   notes: "The sky is a sheet of glass. Break it, and the pieces fall onto a frozen lake where deer wander between them.",
   hint: "Grab a fallen piece and throw it. Turn gravity past zero and they rise.",
-  prompt: { title: "Shoot the sky", detail: "Click or tap anywhere up there" },
+  prompt: { title: "Shoot The Sky", detail: "Click Or Tap Anywhere Up There" },
   overview: [
     {
       title: "Rendering",

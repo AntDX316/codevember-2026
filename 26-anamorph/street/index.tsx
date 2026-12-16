@@ -1344,13 +1344,13 @@ export function makeDay(kind: DrawingKind): DayDefinition {
     look: { background: "#000000", exposure: 1.08, bloom: 0.25, bloomThreshold: 0.9, gi: 0, ao: 0, vignette: 0.35, grain: 0.03, haze: 0 },
     passes: { haze: false, bounce: false, overlay: true, occlusion: false, depthOfField: { range: 9, air: 0.45, airRate: 0.006, airBehindFocus: 4, depth: spotDepth, onLow: true } },
     settings: {
-      painting: { type: "choice", label: "Chalk painting", value: kind, options: PICKER.map((k) => ({ value: k, label: k[0].toUpperCase() + k.slice(1) })) },
+      painting: { type: "choice", label: "Chalk Painting", value: kind, options: PICKER.map((k) => ({ value: k, label: k[0].toUpperCase() + k.slice(1) })) },
       // On a phone, the first four as pills down the right, so a painting can be picked without opening the panel.
-      quick: { type: "choice", label: "Chalk painting", value: kind, hidden: true, options: PICKER.slice(0, 4).map((k) => ({ value: k, label: k[0].toUpperCase() + k.slice(1) })) },
-      redraw: { type: "action", label: "Back to chalk" }
+      quick: { type: "choice", label: "Chalk Painting", value: kind, hidden: true, options: PICKER.slice(0, 4).map((k) => ({ value: k, label: k[0].toUpperCase() + k.slice(1) })) },
+      redraw: { type: "action", label: "Back To Chalk" }
     },
     phonePills: ["quick"],
-    prompt: { title: "Walk around the\nchalk drawing", detail: "Then tap it", high: true, phoneUp: 120, phoneAside: true },
+    prompt: { title: "Walk Around The\nChalk Drawing", detail: "Then Tap It", high: true, phoneUp: 120, phoneAside: true },
     hint: "Drag to walk round the chalk drawing and scroll to step in or back. Tap the drawing and it becomes real; tap it again to turn it back to chalk. Pick another chalk painting in the panel and it is wiped off and the next drawn on.",
     notes: `A chalk drawing of ${KINDS[kind].name} on a Brooklyn sidewalk. Walk round it, then tap it: the view sweeps through the one spot it was drawn for and, there, it becomes real.`,
     Scene: makeScene(kind)

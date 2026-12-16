@@ -239,7 +239,7 @@ const day: DayDefinition = {
     pitch: { type: "range", label: "Pitch", min: 1.8, max: 5, step: 0.1, value: 3.1, reset: 3.1 }
   },
   phonePills: ["palette"],
-  prompt: { title: "Tap to sound", detail: "Hold for a tone · drag to turn", high: true },
+  prompt: { title: "Tap To Sound", detail: "Hold for a tone · drag to turn", high: true },
   hint: "Tap to send a sound through the dust; hold for a tone. Drag to turn.",
   notes: "Sound made visible in a cloud of dust: each wave pushes the grains into bright shells, and the echo off a hidden core comes back in its shape.",
   overview: [

@@ -37,12 +37,12 @@ export const ACTIONS = { height: 46, gap: 10, padding: 22, arrow: 16, above: 12 
 export const RAISE = 32;
 export const PLATE_ROOM = 0.22;
 export const goFonts = (fonts: Fonts) => ({ lead: `600 15px ${fonts.body}`, where: `800 18px ${fonts.body}` });
-// The pill's words: where the view it goes to starts, after "Explore projects in"; how wide they are; and the pill's width.
+// The pill's words: where the view it goes to starts, after "Explore Projects In"; how wide they are; and the pill's width.
 export function goLabel(ctx: CanvasRenderingContext2D, fonts: Fonts) {
   const { lead, where } = goFonts(fonts);
   ctx.letterSpacing = "0px";
   ctx.font = lead;
-  const at = ctx.measureText("Explore projects in").width + 5;
+  const at = ctx.measureText("Explore Projects In").width + 5;
   ctx.font = where;
   const text = Math.ceil(at + Math.max(ctx.measureText("3D").width, ctx.measureText("2D").width)) + 2;
   return { at, text, w: ACTIONS.padding * 2 + text + 10 + ACTIONS.arrow };

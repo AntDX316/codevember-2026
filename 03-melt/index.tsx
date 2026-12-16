@@ -478,7 +478,7 @@ const melt: DayDefinition = {
   settings: {
     source: {
       type: "choice",
-      label: "Dripping from",
+      label: "Dripping From",
       value: "ring",
       options: [
         { value: "ring", label: "Ring" },
@@ -530,7 +530,7 @@ const melt: DayDefinition = {
       ]
     },
     {
-      title: "Lighting and materials",
+      title: "Lighting And Materials",
       points: [
         "Reflections are traced in-shader with a second march, hitting other metal or a procedural HDR room.",
         "Four metals: Fresnel-tinted chrome, gold and copper, plus a thin-film oil whose colour shifts with viewing angle."

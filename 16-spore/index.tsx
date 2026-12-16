@@ -107,9 +107,9 @@ const CLOUDS: { value: Cloud; label: string }[] = [
   { value: "sparkle", label: "Sparkle" },
   { value: "mist", label: "Mist" },
   { value: "swirl", label: "Swirl" },
-  { value: "mushroom", label: "Mushroom cloud" },
+  { value: "mushroom", label: "Mushroom Cloud" },
   { value: "puffball", label: "Puffball" },
-  { value: "ring", label: "Smoke ring" }
+  { value: "ring", label: "Smoke Ring" }
 ];
 type Chime = "ping" | "bell" | "pluck" | "soft";
 function bloomSound(voice: Chime, pan: number, small: boolean) {
@@ -463,8 +463,8 @@ const spore: DayDefinition = {
   },
   settings: {
     style: { type: "choice", label: "Glow", value: "foxfire", options: STYLES },
-    cloud: { type: "choice", label: "Spore cloud", value: "swirl", options: CLOUDS },
-    reset: { type: "action", label: "Start again" }
+    cloud: { type: "choice", label: "Spore Cloud", value: "swirl", options: CLOUDS },
+    reset: { type: "action", label: "Start Again" }
   },
   phonePills: ["style", "reset"],
   overview: [
@@ -476,21 +476,21 @@ const spore: DayDefinition = {
       ]
     },
     {
-      title: "Mycelium and light",
+      title: "Mycelium And Light",
       points: [
         "Mycelium threads fork out from each cluster as camera-facing strips, with light pulses running along them.",
         "A coarse floor grid, filled on the CPU with mushroom and thread light, tints nearby litter, logs and ferns."
       ]
     },
     {
-      title: "The forest floor",
+      title: "The Forest Floor",
       points: [
         "A Poly Haven leaf-litter scan, displaced, with puddles reflecting through a second camera.",
         "Thousands of instanced leaves, twigs, stones and ferns, split into wedges so whatever is behind the eye is culled."
       ]
     },
     {
-      title: "The night",
+      title: "The Night",
       points: [
         "Deer walk a four-beat gait as silhouettes in the mist, under a Milky Way sky with fireflies.",
         "Crickets, owl, chimes and spore sounds are synthesised in Web Audio over music."

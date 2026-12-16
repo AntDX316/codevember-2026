@@ -397,16 +397,16 @@ const day: DayDefinition = {
   passes: { haze: false, bounce: false, overlay: true, depthOfField: { range: 12, air: 0.3, airRate: 0.004, airBehindFocus: 10, onLow: true, blurScale: PHONE ? 0.25 : undefined } },
   maxDpr: PHONE ? 1.25 : undefined,
   settings: {
-    fresh: { type: "action", label: "New frame" }
+    fresh: { type: "action", label: "New Frame" }
   },
   phonePills: ["fresh"],
   // On a phone, small in the top left, clear of the comb the finger has to reach.
-  prompt: { title: "Cut the comb", detail: "Drag the knife across the wax", high: !PHONE, low: PHONE },
+  prompt: { title: "Cut The Comb", detail: "Drag The Knife Across The Wax", high: !PHONE, low: PHONE },
   hint: "Drag across the comb to cut the wax caps off with the hot knife; the honey runs out and pours into the tray. Drag anywhere else to look around, scroll to come closer.",
   notes: "A frame of capped honey in the late sun, bees crawling all over it. Drag the hot knife across the comb and watch the honey pour.",
   overview: [
     {
-      title: "The comb",
+      title: "The Comb",
       points: [
         "Thousands of cells in one instanced draw (walls, rim, wax cap, honey), each placed and coloured from per-cell data.",
         "Cutting only writes a small texture of each cell's state, cap on or cut, how full, that every cell's shader reads.",
@@ -422,7 +422,7 @@ const day: DayDefinition = {
       ]
     },
     {
-      title: "Bees and sound",
+      title: "Bees And Sound",
       points: [
         "Hundreds of bees in two draws, bodies and wings; their legs walk in the shader from each bee's gait.",
         "They crawl in starts and stops, keep apart, feed at opened cells, and scatter or take off when the knife comes near.",

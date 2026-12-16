@@ -66,14 +66,14 @@ export function SpaceHud() {
               </label>
             ) : null}
             <button type="button" className="cv-pill" aria-pressed={soundOn} onClick={() => sound.toggle()}>
-              {soundOn ? "Sound on" : "Sound off"}
+              {soundOn ? "Sound On" : "Sound Off"}
             </button>
           </div>
         ) : null}
       </div>
       {/* In place, the scene draws these as solid buttons on the page; here they stay, out of sight, for keyboards and screen readers. */}
       <div className={`cv-hub-actions ${view === "2d" ? "cv-hub-actions-page" : ""} ${follow ? "cv-hub-actions-solid" : ""}`} ref={setActionsElement}>
-        <nav className="cv-space-social" aria-label="Adam elsewhere">
+        <nav className="cv-space-social" aria-label="Adam Elsewhere">
           <a className="cv-mark" href={X_URL} target="_blank" rel="noreferrer">
             X
             <XIcon size={13} />
@@ -88,7 +88,7 @@ export function SpaceHud() {
           </a>
         </nav>
         <button type="button" className="cv-space-go" disabled={moving} onClick={() => requestView(view === "2d" ? "3d" : "2d")}>
-          {view === "2d" ? "Explore projects in 3D" : "Back to 2D"}
+          {view === "2d" ? "Explore projects in 3D" : "Back To 2D"}
           <span aria-hidden="true">→</span>
         </button>
       </div>
@@ -147,7 +147,7 @@ export function SpaceHud() {
       </p>
       {/* On the last day a tap is what takes a day apart, so on a touch screen no card is left over it as it goes. */}
       {finale.on && touch ? null : <PortalTip touch={touch} go={finale.on ? "" : "enter"} />}
-      <nav className="cv-hub-links" aria-label="Codevember days">
+      <nav className="cv-hub-links" aria-label="Codevember Days">
         <h1>Codevember</h1>
         <ol>
           {days.filter((day) => day.live).map((day) => (

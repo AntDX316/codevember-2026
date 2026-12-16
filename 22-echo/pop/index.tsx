@@ -297,9 +297,9 @@ const day: DayDefinition = {
   look: { background: "#020203", exposure: 1, bloom: 0.5, bloomThreshold: 0.65, gi: 0, ao: 0, vignette: 0.55, grain: 0.016, haze: 0 },
   passes: { bounce: false, haze: false, overlay: true, occlusion: false, temporal: false },
   settings: {
-    vivid: { type: "range", label: "Film colour", min: 0.4, max: 1.8, step: 0.01, value: 1, reset: 1 }
+    vivid: { type: "range", label: "Film Colour", min: 0.4, max: 1.8, step: 0.01, value: 1, reset: 1 }
   },
-  prompt: { title: "Pop the bubble", detail: "Hold to pump it first", high: true },
+  prompt: { title: "Pop The Bubble", detail: "Hold To Pump It First", high: true },
   hint: "Tap the bubble to pop it; hold to pump it up. Drag to turn.",
   notes: "The AI bubble, in soap film. Pump it up, pop it, and listen to the pop echo.",
   overview: [

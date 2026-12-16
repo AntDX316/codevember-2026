@@ -789,7 +789,7 @@ export function createDesert(N: number, sprays: number) {
   })().compute(sprays);
 
   // The dunes the wind made, a height to a column, and the palm sites (x, z, growth, seed), each kept a little way from
-  // the others and back from the rim: always the same, so worked out once here, and "Start again" only copies them back
+  // the others and back from the rim: always the same, so worked out once here, and "Start Again" only copies them back
   // rather than holding the page up working them out again.
   const homes = new Float32Array(CELLS);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) homes[j * N + i] = homeAt((i + 0.5) * CELL - PATCH / 2, (j + 0.5) * CELL - PATCH / 2);

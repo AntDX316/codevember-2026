@@ -438,7 +438,7 @@ const pendulum: DayDefinition = {
   // A little air: a warm haze builds with distance, so the far room sits back behind the canvas.
   passes: { haze: false, bounce: false, overlay: true, depthOfField: { range: 2.5, air: 0.16, airRate: 0.06 } },
   settings: {
-    colour: { type: "colour", label: "Paint colour", value: PAINTS[3].colour, presets: PAINTS.map((p) => ({ label: p.label, colour: p.colour })) },
+    colour: { type: "colour", label: "Paint Colour", value: PAINTS[3].colour, presets: PAINTS.map((p) => ({ label: p.label, colour: p.colour })) },
     canvas: {
       type: "choice",
       label: "Canvas",
@@ -453,33 +453,33 @@ const pendulum: DayDefinition = {
       type: "choice",
       label: "Vessel",
       options: [
-        { value: "can", label: "Can · 1 hole", short: "Can" },
-        { value: "three", label: "Bucket · 3 holes", short: "3 holes" },
-        { value: "five", label: "Bucket · 5 holes", short: "5 holes" },
-        { value: "slot", label: "Bucket · slot", short: "Slot" }
+        { value: "can", label: "Can · 1 Hole", short: "Can" },
+        { value: "three", label: "Bucket · 3 Holes", short: "3 holes" },
+        { value: "five", label: "Bucket · 5 Holes", short: "5 holes" },
+        { value: "slot", label: "Bucket · Slot", short: "Slot" }
       ],
       value: "can"
     },
-    spinSpeed: { type: "range", label: "Paint can spin speed", short: "Can spin", min: -1, max: 1, step: 0.01, value: 0, reset: 0, when: { setting: "vessel", not: "can" } },
-    turntable: { type: "range", label: "Canvas spin speed", short: "Canvas spin", min: -1, max: 1, step: 0.01, value: 0, reset: 0 },
-    paused: { type: "toggle", label: "Pause paint", value: false, icon: "pause", showWhile: "pouring" },
+    spinSpeed: { type: "range", label: "Paint Can Spin Speed", short: "Can Spin", min: -1, max: 1, step: 0.01, value: 0, reset: 0, when: { setting: "vessel", not: "can" } },
+    turntable: { type: "range", label: "Canvas Spin Speed", short: "Canvas Spin", min: -1, max: 1, step: 0.01, value: 0, reset: 0 },
+    paused: { type: "toggle", label: "Pause Paint", value: false, icon: "pause", showWhile: "pouring" },
     // Whether paint is running from the vessel now, for the phone's pause button to follow.
     pouring: { type: "toggle", label: "Pouring", value: false, hidden: true },
     desk: { type: "toggle", label: "Desktop", value: false, hidden: true },
     head: { type: "toggle", label: "Head Tracking", value: false, when: { setting: "desk", is: true } },
-    fresh: { type: "action", label: "New canvas" },
-    save: { type: "action", label: "Save painting" }
+    fresh: { type: "action", label: "New Canvas" },
+    save: { type: "action", label: "Save Painting" }
   },
   phonePills: ["fresh", "save"],
   phoneDock: ["colour", "vessel", "spinSpeed", "turntable"],
   phoneDockPills: ["paused"],
-  prompt: { title: "Grab the can and give it a toss", detail: "Pull it back and let it fly", low: true },
+  prompt: { title: "Grab The Can And Give It A Toss", detail: "Pull It Back And Let It Fly", low: true },
   hint: "Grab the can, pull it back and let it fly: it swings and pours, drawing as it goes. Try a bucket with more holes or a slot, spin it or the canvas either way, and save your painting when you like it.",
   Overlay: Overlays,
   notes: "A can of paint swinging on a rope over a canvas in a white daylit studio. Pull it back, let it go, and it draws.",
   overview: [
     {
-      title: "The swing",
+      title: "The Swing",
       points: [
         "The can is a spherical pendulum stepped 240 times a second, its slowly turning, decaying ellipse drawing the spirograph.",
         "Grab and throw the can up to 55 degrees out; a dotted line previews the next six seconds by running the pendulum ahead.",
@@ -487,7 +487,7 @@ const pendulum: DayDefinition = {
       ]
     },
     {
-      title: "The paint",
+      title: "The Paint",
       points: [
         "Paint leaves the hole by Torricelli's law as free-falling parcels, drawn as a tube that thins and breaks into beads.",
         "A GPU thin film on up to 640 by 640 columns flows past its yield stress and dries in seconds, so later lines lie crisply over earlier ones.",

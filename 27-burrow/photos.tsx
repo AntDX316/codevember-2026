@@ -12,7 +12,7 @@ import { isTouch } from "./touch";
 // through it. Hold Shift to line up a shot: the lens zooms in (the wheel sets how far), hunts for focus on whatever is
 // under the reticle and locks with a beep, and the depth of field goes shallow. Click or Space fires the shutter. What is
 // kept is the clean 3D frame (the canvas holds no HUD), developed on a 2D canvas: a touch of film grade and grain and an
-// orange date-back stamp burned into the corner. The roll lives in memory for the visit; "Save album" downloads every
+// orange date-back stamp burned into the corner. The roll lives in memory for the visit; "Save Album" downloads every
 // photo in one zip, built here in the browser (stored, not compressed: JPEGs do not shrink).
 
 type Photo = { id: number; blob: Blob; url: string; thumb: string; at: number; width: number; height: number };
@@ -887,10 +887,10 @@ export function Viewfinder() {
         <span>W</span>
       </div>
       <div className="burrow-cam-touch" {...block}>
-        <button type="button" className="burrow-cam-lower" onClick={() => viewfinder.lower()} aria-label="Lower the camera">
+        <button type="button" className="burrow-cam-lower" onClick={() => viewfinder.lower()} aria-label="Lower The Camera">
           ✕
         </button>
-        <button type="button" className="burrow-cam-shoot" onClick={() => viewfinder.shoot()} aria-label="Take a photo" />
+        <button type="button" className="burrow-cam-shoot" onClick={() => viewfinder.shoot()} aria-label="Take A Photo" />
         <i style={{ width: 48 }} />
       </div>
       {viewfinder.shotAt ? <div key={viewfinder.shotAt} className="burrow-cam-flash" /> : null}
@@ -935,7 +935,7 @@ export function PhotoRoll() {
               ))}
           </div>
           <button type="button" className="burrow-roll-save" onClick={() => void saveAlbum()}>
-            Save album ({list.length}) as .zip
+            Save Album ({list.length}) As .zip
           </button>
         </>
       ) : (
@@ -1020,7 +1020,7 @@ export function PhotoViewer() {
             Download
           </button>
           <button type="button" className="burrow-photo-primary" onClick={() => void saveAlbum()}>
-            Save album
+            Save Album
           </button>
         </div>
       </div>

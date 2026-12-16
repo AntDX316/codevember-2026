@@ -901,7 +901,7 @@ const hollow: DayDefinition = {
     turn: { type: "range", label: "Turn", min: 0, max: 360, step: 1, value: 60 },
     tilt: { type: "range", label: "Tilt", min: -80, max: 80, step: 1, value: 0 },
     juice: { type: "range", label: "Juice", min: 0, max: 2, step: 0.01, value: 1 },
-    dive: { type: "action", label: "Dive or surface" }
+    dive: { type: "action", label: "Dive Or Surface" }
   },
   notes: "A giant peach, afloat at sunrise and cut live. The stone hangs by wet strands, and you can pull it out. Waves ported from Ultra Water by Humpalumps.",
   phonePills: ["dive"],
@@ -922,7 +922,7 @@ const hollow: DayDefinition = {
       ]
     },
     {
-      title: "Lighting and materials",
+      title: "Lighting And Materials",
       points: [
         "A planar reflector mirrors boats, city and peach at a quarter to half resolution; fuzz, juice and drops sit on an unreflected layer.",
         "Underwater, Poly Haven CC0 scans and an instanced reef of up to 1,900 grass tufts and 340 kelp take distance-based colour absorption."

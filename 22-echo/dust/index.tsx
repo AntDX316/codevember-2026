@@ -247,7 +247,7 @@ const day: DayDefinition = {
     linger: { type: "range", label: "Linger", min: 3, max: 20, step: 0.5, value: 8, reset: 8 }
   },
   phonePills: ["palette"],
-  prompt: { title: "Tap to ping", detail: "Hold to sweep · drag to turn", high: true },
+  prompt: { title: "Tap To Ping", detail: "Hold to sweep · drag to turn", high: true },
   hint: "Tap to send a ping into the dark; hold to sweep. Drag to turn.",
   notes: "A face that exists only as dust, glimpsed by sonar: each ping's wavefront snaps the points it passes onto the surface and lights them, then they drift apart again.",
   overview: [

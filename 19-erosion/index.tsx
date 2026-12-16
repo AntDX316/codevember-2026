@@ -665,19 +665,19 @@ const day: DayDefinition = {
   autoFloor: "medium",
   settings: {
     form: { type: "choice", label: "Form", value: "loop", options: FORMS.map((f) => ({ value: f.value, label: f.label })) },
-    dilate: { type: "toggle", label: "Erode or grow", value: false, sides: ["Erode", "Grow"] },
+    dilate: { type: "toggle", label: "Erode Or Grow", value: false, sides: ["Erode", "Grow"] },
     restore: { type: "action", label: "Reset" },
-    dustStyle: { type: "choice", label: "Dust style", value: "sparks", options: DUST_STYLES },
-    dustSize: { type: "range", label: "Dust size", min: 0.25, max: 1.75, step: 0.01, value: 1, reset: 1 },
-    driftSpeed: { type: "range", label: "Drift speed", min: 0, max: 2, step: 0.01, value: 1, reset: 1 },
+    dustStyle: { type: "choice", label: "Dust Style", value: "sparks", options: DUST_STYLES },
+    dustSize: { type: "range", label: "Dust Size", min: 0.25, max: 1.75, step: 0.01, value: 1, reset: 1 },
+    driftSpeed: { type: "range", label: "Drift Speed", min: 0, max: 2, step: 0.01, value: 1, reset: 1 },
     // How many times as many cubes as the usual grid, snapped to 1×, 2×, 3×, 5×, 10×, 20×, 30× or 50×, as far as the
     // device holds smoothly (phones 5×). Left at 5×, a phone starts at 2×.
-    resolution: { type: "range", label: "Resolution (× cubes)", short: "Cubes", min: 1, max: 50, step: 1, phoneMax: 5, value: 5, reset: 5 }
+    resolution: { type: "range", label: "Resolution (× Cubes)", short: "Cubes", min: 1, max: 50, step: 1, phoneMax: 5, value: 5, reset: 5 }
   },
   phoneDock: ["form", "dilate"],
   phonePills: ["restore"],
   // Above the sculpture on a desktop; on a phone, small in the top left, clear of it and the dock.
-  prompt: { title: "Drag across the sculpture to erode it", detail: "The thinnest parts go first", ...(PHONE ? { low: true } : { high: true }) },
+  prompt: { title: "Drag Across The Sculpture To Erode It", detail: "The Thinnest Parts Go First", ...(PHONE ? { low: true } : { high: true }) },
   hint: "Drag across the sculpture to erode it, cell by cell: the thinnest parts go first. Switch to Grow (or hold Shift) to build it back up anywhere, as far as you like; Reset brings back the original.",
   notes: "Erosion as the operator from mathematical morphology: voxel sculptures worn away by a brush, layer by layer, their finest parts first.",
   overview: [
@@ -696,7 +696,7 @@ const day: DayDefinition = {
       ]
     },
     {
-      title: "Dust and detail",
+      title: "Dust And Detail",
       points: [
         "Lost cells cool from embers to tumbling flecks, stepped on the GPU each frame; the pointer pushes and swirls them like a hand through smoke.",
         "Resolution sets the cube count, 1× to 50× (128³ to 472³ cells); only open faces are drawn, and a new grid fills behind a fade."

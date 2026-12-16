@@ -106,18 +106,18 @@ const membrane: DayDefinition = {
   look: { background: BACKGROUND, exposure: 1.15, bloom: 0.1, bloomThreshold: 1.25, gi: 3, ao: 1.25, aoRadius: 0.32, vignette: 0.46, grain: 0.012 },
   settings: {
     form: { type: "choice", label: "Shape", value: "sphere", options: FORM_OPTIONS },
-    flakeSize: { type: "range", label: "Flake size", min: 0.05, max: 0.5, step: 0.01, value: 0.15 },
+    flakeSize: { type: "range", label: "Flake Size", min: 0.05, max: 0.5, step: 0.01, value: 0.15 },
     peelSound: {
       type: "choice",
-      label: "Peel sound",
+      label: "Peel Sound",
       value: "paper",
       options: [
         { value: "paper", label: "Paper" },
         { value: "clay", label: "Clay" }
       ]
     },
-    auto: { type: "toggle", label: "Peel by itself", value: false },
-    peel: { type: "action", label: "Peel one" }
+    auto: { type: "toggle", label: "Peel By Itself", value: false },
+    peel: { type: "action", label: "Peel One" }
   },
   hint: "Swipe across the skin to peel it off as fast as you move. Click it for a slow ripple.",
   notes: "A smooth clay skin over a sphere, a ring, a cube or a knot, and another skin under it, for ever. Swipe and it peels away in curls that float off.",

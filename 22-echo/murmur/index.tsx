@@ -17,7 +17,7 @@ import { chirp, rush } from "./sound";
 // Each a sky the flock is ink against, and the light a startled bird catches.
 const SKIES = {
   dusk: { label: "Dusk", zenith: "#0a0e1f", band: "#4b4258", sun: "#e08752", below: "#15141f", glint: "#bff6ff" },
-  blue: { label: "Blue hour", zenith: "#03060e", band: "#1d2c48", sun: "#5f86b8", below: "#080d18", glint: "#e9fbff" },
+  blue: { label: "Blue Hour", zenith: "#03060e", band: "#1d2c48", sun: "#5f86b8", below: "#080d18", glint: "#e9fbff" },
   ember: { label: "Ember", zenith: "#080407", band: "#33181a", sun: "#e2512a", below: "#120709", glint: "#8fe9ff" }
 } as const;
 type Skies = keyof typeof SKIES;
@@ -274,19 +274,19 @@ const day: DayDefinition = {
     }
   },
   phonePills: ["sky"],
-  prompt: { title: "Tap to chirp", detail: "Hold for a feeding buzz · drag to turn", high: true },
+  prompt: { title: "Tap To Chirp", detail: "Hold for a feeding buzz · drag to turn", high: true },
   hint: "Tap to chirp at the flock; hold for a feeding buzz. Drag to turn.",
   notes: "A murmuration at dusk, found by sound. Each chirp's front startles the birds it passes: they swerve and catch the light, and the dense parts echo it back.",
   overview: [
     {
-      title: "The flock",
+      title: "The Flock",
       points: [
         "Up to 170k birds in one compute pass a frame. No bird looks at another: each holds its own depth under a skin melted from four drifting capsules and streams along it round a slowly turning wind, so neighbours fly as one.",
         "Each is a streak along its velocity, square to the view, its width flickering with a wingbeat; ink over the sky, with caught light added on top."
       ]
     },
     {
-      title: "The chirp",
+      title: "The Chirp",
       points: [
         "A front runs out at 3.2 m/s; birds it passes are pushed away and bank, then steer back, so a ripple of density runs through the cloud.",
         "When it reaches the densest parts they send fainter fronts of their own, heard as echoes of the downward sweep. Holding speeds the chirps into a bat's feeding buzz."

@@ -1,6 +1,6 @@
 "use client";
 
-// Pizza rolls: "Add some Pizza Rolls" runs the microwave again, then drops ten onto the plate, Rapier bodies falling onto
+// Pizza rolls: "Add Some Pizza Rolls" runs the microwave again, then drops ten onto the plate, Rapier bodies falling onto
 // the plate, the pocket and each other. Each is a little fried-dough pillow (about 3.8 × 2.8 × 1.6 cm): puffed in the
 // middle, pinched thin and crimped at its two ends, its corners standing out as ears; golden with browner edges, its
 // surface blistered with small bubbles as fried dough is. A press bites one in half: the shader cuts it away along a

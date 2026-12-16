@@ -387,7 +387,7 @@ const lantern: Variant = {
     "A paper lantern grown as a cocoon: Voronoi cells of washi on an egg, framed in dark veins and lit from within by a flickering ember. Fold cells open and the ember's light spills out across the floor and through the dust.",
   overview: [
     {
-      title: "The lantern",
+      title: "The Lantern",
       points: [
         "Seeds relaxed on a sphere give a spherical Voronoi diagram (the dual of their convex hull), pressed into an egg; each cell is its own curved paper panel, each edge a bowed vein that swells into its joints.",
         "The paper is lit by the ember in its shader: light from behind comes through tinted by the dye, dimmed by every fibre of a canvas-painted washi sheet and brightest looking straight at the flame.",
@@ -395,7 +395,7 @@ const lantern: Variant = {
       ]
     },
     {
-      title: "The light out",
+      title: "The Light Out",
       points: [
         "A map of every direction out of the ember records which cell it leaves through and how clear of the veins it is; with each cell's openness it lights the floor, so open cells throw shafts framed by vein shadows.",
         "Beams are each cell's outline carried out from the ember, drawn soft-edged and additive, and the dust glints where it drifts through them."

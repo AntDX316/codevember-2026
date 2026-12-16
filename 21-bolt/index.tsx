@@ -32,7 +32,7 @@ const day: DayDefinition = {
       ]
     },
     {
-      title: "Glass and air",
+      title: "Glass And Air",
       points: [
         "Added light only: a thin-shell Fresnel reflection, tip splashes, fingerprints that catch the light, and the gas glow along each view ray.",
         "The filaments are drawn again into a small target each frame, so the thick rim shows them bent; air scattering is a closed-form 1/r² line integral."

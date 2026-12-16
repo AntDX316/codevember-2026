@@ -639,7 +639,7 @@ const day: DayDefinition = {
   settings: {
     snowfall: { type: "toggle", label: "Snowfall", value: true }
   },
-  prompt: { title: "Turn the dial", detail: "Warm the nest", high: true },
+  prompt: { title: "Turn The Dial", detail: "Warm The Nest", high: true },
   hint: "Turn the dial to warm the nest: drag round the ring, or scroll over it. Drag anywhere else to look around.",
   notes: "A cold nest on a snowy branch at dusk, and a smart thermostat screwed to the tree. Turn it up and watch the snow melt and the chicks thaw out.",
   Overlay,

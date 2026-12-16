@@ -13,9 +13,9 @@ export type LoadStep = (typeof LOAD_ORDER)[number];
 // so the bar moves as a CSS transform transition, which the compositor keeps running through them.
 const STEPS: Record<LoadStep, { to: number; seconds: number; label: string }> = {
   swap: { to: 0, seconds: 0, label: "Loading" },
-  engine: { to: 0.3, seconds: 6, label: "Starting the renderer" },
-  scene: { to: 0.55, seconds: 5, label: "Loading the scene" },
-  shaders: { to: 0.94, seconds: 14, label: "Compiling shaders" },
+  engine: { to: 0.3, seconds: 6, label: "Starting The Renderer" },
+  scene: { to: 0.55, seconds: 5, label: "Loading The Scene" },
+  shaders: { to: 0.94, seconds: 14, label: "Compiling Shaders" },
   done: { to: 1, seconds: 0.3, label: "Ready" }
 };
 

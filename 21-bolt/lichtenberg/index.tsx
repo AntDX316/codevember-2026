@@ -398,12 +398,12 @@ const day: DayDefinition = {
   passes: { bounce: false, haze: false, overlay: true, depthOfField: { range: 3.5 } },
   settings: {
     glow: { type: "choice", label: "Glow", value: "blue", options: Object.entries(GLOWS).map(([value, g]) => ({ value, label: g.label, swatch: [g.swatch] })) },
-    slow: { type: "toggle", label: "Slow motion", value: false },
+    slow: { type: "toggle", label: "Slow Motion", value: false },
     reset: { type: "action", label: "Reset" }
   },
   phoneDock: ["glow"],
   phoneDockPills: ["slow", "reset"],
-  prompt: { title: "Tap the block to fire a charge into it", detail: "Hold to build a bigger one", ...(PHONE ? { low: true } : { high: true }) },
+  prompt: { title: "Tap The Block To Fire A Charge Into It", detail: "Hold To Build A Bigger One", ...(PHONE ? { low: true } : { high: true }) },
   hint: "Click or tap the block to fire a charge in; hold before letting go for a bigger one. Each figure threads between the ones already there. Drag anywhere to turn it in the light.",
   notes: "Captured lightning: a charge fired into clear acrylic breaks down into a Lichtenberg figure, frozen in the block.",
   overview: [

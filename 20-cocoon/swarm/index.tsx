@@ -244,7 +244,7 @@ const swarm: Variant = {
       ]
     },
     swarmDensity: { type: "range", label: "Density", min: 0.1, max: 1, step: 0.01, value: 0.75, reset: 0.75 },
-    swarmWild: { type: "range", label: "Calm to wild", min: 0, max: 1, step: 0.01, value: 0.3, reset: 0.3 },
+    swarmWild: { type: "range", label: "Calm To Wild", min: 0, max: 1, step: 0.01, value: 0.3, reset: 0.3 },
     swarmBurst: { type: "action", label: "Burst" }
   },
   view: { position: [0.9, 0.45, 5.9], target: [0, 0, 0], fov: 36 },

@@ -228,19 +228,19 @@ const day: DayDefinition = {
   look: { background: "#000000", exposure: 1.0, bloom: 0.55, bloomThreshold: 0.35, gi: 0, ao: 0, haze: 0, vignette: 0.6, grain: 0.03 },
   passes: { bounce: false, haze: false, overlay: true, temporal: false, occlusion: false },
   maxDpr: 1.5,
-  prompt: { title: "Tap to call into the dark", detail: "Listen for the answer", low: true },
+  prompt: { title: "Tap To Call Into The Dark", detail: "Listen For The Answer", low: true },
   hint: "Tap anywhere to send a call out through the water; the whale answers, and the reef throws echoes back.",
   notes: "The deep ocean at night. A humpback drifts through the dark; every call rolls out as a slow wavefront and draws the world in light as it passes.",
   overview: [
     {
-      title: "Sound as light",
+      title: "Sound As Light",
       points: [
         "Each call is a sphere spreading at a slowed speed of sound; every surface it passes lights in contour and range lines that linger and fade.",
         "Up to eight fronts at once, shaded per pixel on the floor and whale, per vertex on the marine snow."
       ]
     },
     {
-      title: "The deep",
+      title: "The Deep",
       points: [
         "A 13 m humpback lofted from cross-sections: flat rostrum, throat grooves, knobbly flippers, flukes beating in a travelling wave.",
         "The reef wall and the far edge throw echoes back; you hear each when its front returns to you."

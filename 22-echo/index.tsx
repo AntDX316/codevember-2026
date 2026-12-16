@@ -25,7 +25,7 @@ const day: DayDefinition = {
       ]
     },
     {
-      title: "The toss and the burst",
+      title: "The Toss And The Burst",
       points: [
         "Over the bubble a graphics card is held up, with a dotted arc to the point under the pointer; a tap lobs it along that arc",
         "The burst is procedural confetti: two-fan cards and sticks of memory built from boxes and extrusions, one draw each, weightless on a drifting current",

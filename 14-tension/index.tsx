@@ -326,33 +326,33 @@ const tension: DayDefinition = {
       step: 0.01,
       value: 0.6
     },
-    respin: { type: "action", label: "Spin a new web" }
+    respin: { type: "action", label: "Spin A New Web" }
   },
   phonePills: ["version", "respin"],
   overview: [
     {
-      title: "The web",
+      title: "The Web",
       points: [
         "Spun like a garden spider's: frame threads, spokes, a hub mesh, then the sticky spiral, wider below the hub.",
         "Position-based dynamics on the CPU, two substeps a frame, pulls threads back to length; pull too far and one snaps."
       ]
     },
     {
-      title: "Silk and dew",
+      title: "Silk And Dew",
       points: [
         "Threads are camera-facing strips at least a pixel wide, faded as they widen, with a sheen and a rainbow glint.",
         "Instanced dew beads are ball lenses showing the garden upside down; their weight sags the web."
       ]
     },
     {
-      title: "The spider",
+      title: "The Spider",
       points: [
         "Six-segment legs are solved every frame, so the foot comes down steeply to grip and ride a thread.",
         "She walks in an alternating tetrapod, sits head down at the hub and runs along the silk to where you pluck."
       ]
     },
     {
-      title: "Tree and weather",
+      title: "Tree And Weather",
       points: [
         "Twigs grow through the frame's anchors, with CC0 Poly Haven bark and shader-drawn leaves that glow when backlit.",
         "Four weathers glide into each other, lit by a blurred garden dome, with GPU particles, depth of field and bloom."

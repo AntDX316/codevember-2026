@@ -124,7 +124,7 @@ const labyrinth: DayDefinition = {
     study: { type: "choice", label: "World", value: "flat", options: STUDIES },
     // The same maze drawn in another manner: nothing in it moves any differently.
     style: { type: "choice", label: "Style", value: "natural", options: STYLES },
-    game: { type: "toggle", label: "Game mode", value: true }
+    game: { type: "toggle", label: "Game Mode", value: true }
   },
   phonePills: ["walk", "study", "style", "game"],
   Overlay: Play,
@@ -132,7 +132,7 @@ const labyrinth: DayDefinition = {
   notes: "A hedge maze without end that never stops rebuilding itself.",
   overview: [
     {
-      title: "The maze",
+      title: "The Maze",
       points: [
         "A perfect maze on a 40 by 40 torus tiles the ground; the camera wraps back one copy as it travels, so it never ends.",
         "It rewrites one loop at a time: removing a wall makes one loop, and restoring another wall on it keeps it perfect."
@@ -146,14 +146,14 @@ const labyrinth: DayDefinition = {
       ]
     },
     {
-      title: "Bent worlds",
+      title: "Bent Worlds",
       points: [
         "Lighting, shadows and mist run on flat ground; only the last vertex step bends each point into ring, fold or twist.",
         "The bend changes at random every thirteen seconds, and motion vectors bend too so temporal anti-aliasing holds."
       ]
     },
     {
-      title: "Light and play",
+      title: "Light And Play",
       points: [
         "Shadow maps, screen-space bounce light and occlusion, volumetric mist, depth of field and bloom.",
         "Walking collides with the hedges as they stand that frame; game mode lays coins on every path and hedge top."

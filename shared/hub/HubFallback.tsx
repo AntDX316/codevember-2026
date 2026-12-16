@@ -16,7 +16,7 @@ export function HubFallback({ failure }: { failure: Failure }) {
         <p className="cv-hub-fallback-note">
           {failure.kind === "no-3d" ? failure.message : "The 3D calendar stopped, usually from running short of graphics memory, so here it is as a plain page."}{" "}
           <button type="button" className="cv-pill" onClick={() => window.location.reload()}>
-            Try 3D again
+            Try 3D Again
           </button>
         </p>
       </header>

@@ -257,7 +257,7 @@ const loomVariant: Variant = {
       value: "pentatonic",
       options: [
         { value: "pentatonic", label: "Pentatonic" },
-        { value: "wholeTone", label: "Whole tone", short: "Whole" },
+        { value: "wholeTone", label: "Whole Tone", short: "Whole" },
         { value: "hirajoshi", label: "Hirajoshi" },
         { value: "lydian", label: "Lydian" }
       ]
@@ -271,7 +271,7 @@ const loomVariant: Variant = {
     "A cocoon of light strung like string art: every string runs from a top ring through the waist ring to the bottom ring, and twisting a ring bends the straight lines into a curved surface. Each string vibrates and sounds its own note when plucked.",
   overview: [
     {
-      title: "String art",
+      title: "String Art",
       points: [
         "Each string is two straight spans, top ring to waist ring and waist ring to bottom ring. Twisting a ring against the waist turns each half from a cone into a rounded hyperboloid, then a pinch, then a point where every string crosses the axis.",
         "The rings have inertia and friction. Wound past half a turn they push back, and Untwist winds them home on a spring."

@@ -177,7 +177,7 @@ function release(t: Tracker) {
 // Where the HUD lives, so what is added here picks up its colours and type.
 const root = () => document.querySelector(".cv-root") ?? document.body;
 
-// "Setting up hand interaction": a small card in the HUD's own glass, with a spinner, the stage, and a real progress bar
+// "Setting Up Hand Interaction": a small card in the HUD's own glass, with a spinner, the stage, and a real progress bar
 // (the same thin track as the page's loader). Fades away once the first frame is tracked; says plainly what went wrong.
 function setupCard() {
   const card = document.createElement("div");
@@ -202,7 +202,7 @@ function setupCard() {
     transition: "opacity 0.3s var(--cv-ease)"
   });
   const title = document.createElement("div");
-  title.textContent = "Setting up hand interaction";
+  title.textContent = "Setting Up Hand Interaction";
   const row = document.createElement("div");
   Object.assign(row.style, { display: "flex", alignItems: "center", gap: "8px", marginTop: "6px", fontSize: "11px", color: "var(--cv-dim)" });
   const spinner = document.createElement("span");
@@ -243,7 +243,7 @@ function setupCard() {
       if (gone) return;
       spinner.remove();
       track.remove();
-      title.textContent = "Hand interaction could not start";
+      title.textContent = "Hand Interaction Could Not Start";
       label.textContent = text;
       label.style.color = "var(--cv-accent)";
       remove(4500);

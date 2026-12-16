@@ -248,7 +248,7 @@ const day: DayDefinition = {
   settings: {
     linger: { type: "range", label: "Afterglow", min: 0.4, max: 3, step: 0.05, value: 1.2, reset: 1.2 }
   },
-  prompt: { title: "Tap to pop the bubble", detail: "Hold to pump it up", high: true },
+  prompt: { title: "Tap To Pop The Bubble", detail: "Hold To Pump It Up", high: true },
   Overlay,
   hint: "Tap to pop the AI bubble; hold to pump it first. Drag to look round the chamber.",
   notes: "The AI bubble in a pitch-dark echo chamber. When it pops, the only way to see the room is by its echo.",

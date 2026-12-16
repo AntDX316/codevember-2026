@@ -855,9 +855,9 @@ const orrery: DayDefinition = {
   passes: { bounce: false, haze: false, overlay: false, depthOfField: { range: 12, air: 0.62, airRate: 0.13, airBehindFocus: 2.5, sharpSky: true }, chromatic: 0.11 },
   look: { background: "#02030a", exposure: 1, bloom: 0.12, bloomThreshold: 1.7, ao: 0.9, aoRadius: 0.22, aoReach: 8, vignette: 0.34, grain: 0.012 },
   settings: {
-    speed: { type: "range", label: "Crank speed", min: -0.6, max: 0.6, step: 0.005, value: 0.1 },
+    speed: { type: "range", label: "Crank Speed", min: -0.6, max: 0.6, step: 0.005, value: 0.1 },
     pull: { type: "range", label: "Sun's pull", min: 0, max: 2, step: 0.01, value: 1 },
-    meteors: { type: "range", label: "Shooting stars", min: 0, max: 4, step: 0.01, value: 1 },
+    meteors: { type: "range", label: "Shooting Stars", min: 0, max: 4, step: 0.01, value: 1 },
     form: {
       type: "choice",
       label: "Form",

@@ -43,10 +43,10 @@ function Scene() {
 const ferro: Variant = {
   Scene,
   settings: {
-    ferroField: { type: "range", label: "Field strength", min: 0, max: 1.6, step: 0.01, value: 1, reset: 1 },
-    ferroDensity: { type: "range", label: "Spike density", min: 0, max: 1, step: 0.01, value: 0.35, reset: 0.35 },
-    ferroLight: { type: "choice", label: "Studio light", value: "silver", options: lightOptions },
-    ferroSlam: { type: "action", label: "Magnet slam" }
+    ferroField: { type: "range", label: "Field Strength", min: 0, max: 1.6, step: 0.01, value: 1, reset: 1 },
+    ferroDensity: { type: "range", label: "Spike Density", min: 0, max: 1, step: 0.01, value: 0.35, reset: 0.35 },
+    ferroLight: { type: "choice", label: "Studio Light", value: "silver", options: lightOptions },
+    ferroSlam: { type: "action", label: "Magnet Slam" }
   },
   view: { position: [0.6, 0.45, 6.1], target: [0, 0, 0], fov: 36 },
   look: { background: "#050506", exposure: 1, bloom: 0.25, bloomThreshold: 1, ao: 0.55, aoRadius: 0.12, vignette: 0.42, grain: 0.016 },

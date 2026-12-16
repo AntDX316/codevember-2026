@@ -11,7 +11,7 @@ const day: DayDefinition = {
   ...pool,
   overview: [
     {
-      title: "The chalk is a photograph",
+      title: "The Chalk Is A Photograph",
       points: [
         "Each painting is a real 3D scene; the chalk is a picture of it rendered from one eye point, projected flat onto the sidewalk.",
         "Taken at twice the view's resolution through the view's own lens, so at the spot the swap to 3D matches to about 3/255.",
@@ -19,7 +19,7 @@ const day: DayDefinition = {
       ]
     },
     {
-      title: "Six paintings, kept warm",
+      title: "Six Paintings, Kept Warm",
       points: [
         "Pool, pit, lava, ocean, crystal and subway are all built once behind the loader, their shaders compiled under the sidewalk.",
         "The view eases through the spot and the painting turns real on that frame; going back, everything glides home as it sweeps in.",
@@ -27,7 +27,7 @@ const day: DayDefinition = {
       ]
     },
     {
-      title: "A Brooklyn block",
+      title: "A Brooklyn Block",
       points: [
         "Brownstone stoops, parked cars, hoop racks and shops, with grime baked into every corner and thousands of instanced leaves.",
         "Depth of field keeps the drawing sharp and lets the block go soft; chalk and eraser sounds loop only while the tools move."

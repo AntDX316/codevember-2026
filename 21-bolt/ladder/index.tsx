@@ -340,24 +340,24 @@ const ladder: DayDefinition = {
   passes: { bounce: false, haze: false, overlay: true, depthOfField: { range: 1.4 } },
   settings: {
     voltage: { type: "range", label: "Voltage", min: 0, max: 1, step: 0.01, value: 0.7, reset: 0.7 },
-    spread: { type: "range", label: "Rod spread", short: "Spread", min: 0, max: 1, step: 0.01, value: 0.34, reset: 0.34 },
-    slow: { type: "toggle", label: "Slow motion", short: "Slow-mo", value: false }
+    spread: { type: "range", label: "Rod Spread", short: "Spread", min: 0, max: 1, step: 0.01, value: 0.34, reset: 0.34 },
+    slow: { type: "toggle", label: "Slow Motion", short: "Slow-mo", value: false }
   },
   phoneDock: ["voltage", "spread"],
   phoneDockPills: ["slow"],
-  prompt: { title: "Reach into the arc", detail: "Catch it, and stretch it till it snaps", low: true },
+  prompt: { title: "Reach Into The Arc", detail: "Catch it, and stretch it till it snaps", low: true },
   hint: "Press between the rods to reach into the arc: it bends toward you, sparks jump to your hand, and close enough it catches, to be stretched until it snaps. Drag a rod to bend the V; more voltage, a longer climb.",
   notes: "A Jacob's ladder in a dark workshop: an arc strikes between two copper rods, rides its own hot air up the V, stretches into a loop and snaps.",
   overview: [
     {
-      title: "The arc",
+      title: "The Arc",
       points: [
         "A string of 44 points stepped 240 times a second: buoyant heat lifts it, stirred air wobbles it, and its feet slide up the rods behind it.",
         "Points are re-spaced along it each frame; past a length set by the voltage it snaps, and strikes again at the throat in a tenth of a second."
       ]
     },
     {
-      title: "Your hand",
+      title: "Your Hand",
       points: [
         "The pointer pulls the arc toward it; within a few centimetres a fresh spark jumps across each frame, and closer it catches and holds.",
         "A caught arc stretches 30% further before it lets go; dragging a rod pivots both about the throat, rewriting their tubes in place."

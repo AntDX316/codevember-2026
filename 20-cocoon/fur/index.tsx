@@ -251,15 +251,15 @@ const fur: Variant = {
       type: "choice",
       label: "Fibre",
       options: [
-        { value: "mohair", label: "Mohair cream", short: "Mohair", swatch: [FIBRES.mohair.tip, FIBRES.mohair.body, FIBRES.mohair.root] },
-        { value: "sable", label: "Sable brown", short: "Sable", swatch: [FIBRES.sable.tip, FIBRES.sable.body, FIBRES.sable.root] },
-        { value: "silver", label: "Silver fox", short: "Silver", swatch: [FIBRES.silver.body, FIBRES.silver.tip, FIBRES.silver.root] },
-        { value: "coral", label: "Dyed coral", short: "Coral", swatch: [FIBRES.coral.tip, FIBRES.coral.body, FIBRES.coral.root] }
+        { value: "mohair", label: "Mohair Cream", short: "Mohair", swatch: [FIBRES.mohair.tip, FIBRES.mohair.body, FIBRES.mohair.root] },
+        { value: "sable", label: "Sable Brown", short: "Sable", swatch: [FIBRES.sable.tip, FIBRES.sable.body, FIBRES.sable.root] },
+        { value: "silver", label: "Silver Fox", short: "Silver", swatch: [FIBRES.silver.body, FIBRES.silver.tip, FIBRES.silver.root] },
+        { value: "coral", label: "Dyed Coral", short: "Coral", swatch: [FIBRES.coral.tip, FIBRES.coral.body, FIBRES.coral.root] }
       ],
       value: "mohair"
     },
     furLength: { type: "range", label: "Length", min: 0.5, max: 1.8, step: 0.05, value: 1, reset: 1 },
-    furComb: { type: "action", label: "Comb smooth" }
+    furComb: { type: "action", label: "Comb Smooth" }
   },
   view: { position: [0.6, 0.45, 5.3], target: [0, 0, 0], fov: 36 },
   look: { background: "#070605", exposure: 1, bloom: 0.18, bloomThreshold: 1.0, ao: 0.3, aoRadius: 0.15, vignette: 0.45, grain: 0.02 },

@@ -163,10 +163,10 @@ function Scene() {
 const day: DayDefinition = {
   ...BASE,
   settings: {
-    dissolve: { type: "action", label: "Drop it all" },
-    again: { type: "action", label: "Bring it back" }
+    dissolve: { type: "action", label: "Drop It All" },
+    again: { type: "action", label: "Bring It Back" }
   },
-  prompt: { title: "Knock it down", detail: "Click a day" },
+  prompt: { title: "Knock It Down", detail: "Click A Day" },
   hint: "Click a day and it falls apart into cubes, knocking its neighbours loose; once it is all down, the cubes rise into a message. Drag to look around, scroll to come closer.",
   hintControls: "",
   Scene

@@ -118,7 +118,7 @@ function release(t: Tracker) {
 // Where the HUD lives, so what is added here picks up its colours and type.
 const root = () => document.querySelector(".cv-root") ?? document.body;
 
-// "Setting up head tracking": a small card in the HUD's own glass, with a spinner, the stage, and a real progress bar.
+// "Setting Up Head Tracking": a small card in the HUD's own glass, with a spinner, the stage, and a real progress bar.
 // Fades away once the first frame is tracked; says plainly what went wrong.
 function setupCard() {
   const card = document.createElement("div");
@@ -143,7 +143,7 @@ function setupCard() {
     transition: "opacity 0.3s var(--cv-ease)"
   });
   const title = document.createElement("div");
-  title.textContent = "Setting up head tracking";
+  title.textContent = "Setting Up Head Tracking";
   const row = document.createElement("div");
   Object.assign(row.style, { display: "flex", alignItems: "center", gap: "8px", marginTop: "6px", fontSize: "11px", color: "var(--cv-dim)" });
   const spinner = document.createElement("span");
@@ -184,7 +184,7 @@ function setupCard() {
       if (gone) return;
       spinner.remove();
       track.remove();
-      title.textContent = "Head tracking could not start";
+      title.textContent = "Head Tracking Could Not Start";
       label.textContent = text;
       label.style.color = "var(--cv-accent)";
       remove(4500);

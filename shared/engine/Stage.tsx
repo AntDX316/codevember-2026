@@ -425,7 +425,7 @@ export default function Stage({ day, onStep }: { day: CodevemberDay; onStep: (st
           <button type="button" className="cv-pill" onClick={() => window.location.reload()}>
             Reload
           </button>
-          <a href={dayHref(days[0]).replace(/[^/]+\/$/, "")}>All days</a>
+          <a href={dayHref(days[0]).replace(/[^/]+\/$/, "")}>All Days</a>
         </div>
       ) : null}
 

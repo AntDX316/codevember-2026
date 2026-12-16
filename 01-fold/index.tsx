@@ -887,7 +887,7 @@ const fold: DayDefinition = {
       ]
     },
     amount: { type: "range", label: "Amount", min: 0, max: 1, step: 0.01, value: 0.62 },
-    cycle: { type: "toggle", label: "Keep transforming", value: false },
+    cycle: { type: "toggle", label: "Keep Transforming", value: false },
     hour: {
       type: "choice",
       label: "Hour",
@@ -901,7 +901,7 @@ const fold: DayDefinition = {
     wind: { type: "range", label: "Wind", min: 0, max: 3, step: 0.01, value: 1 },
     sheep: { type: "range", label: "Sheep", min: 0, max: MAX_SHEEP, step: 1, value: 60 },
     breathe: { type: "toggle", label: "Breathe", value: true },
-    flatten: { type: "action", label: "Smooth my creases" }
+    flatten: { type: "action", label: "Smooth My Creases" }
   },
   notes: "A strip of countryside printed on a paper map, with a river and a flock of sheep. Fold it along its creases and the land folds with it.",
   hint: "Grab a gold crease and pull the way its arrows point. Drag anywhere else to look around. Pick up a sheep.",

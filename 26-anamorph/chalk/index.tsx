@@ -444,9 +444,9 @@ const day: DayDefinition = {
   look: { background: "#000000", exposure: 1, bloom: 0.35, bloomThreshold: 0.85, gi: 0, ao: 0, vignette: 0.55, grain: 0.035, haze: 0 },
   passes: { haze: false, bounce: false, overlay: false, occlusion: false, depthOfField: { range: 9, air: 0, airRate: 0, airBehindFocus: 4 } },
   settings: {
-    redraw: { type: "action", label: "Back to chalk" }
+    redraw: { type: "action", label: "Back To Chalk" }
   },
-  prompt: { title: "Walk around the chalk drawing", detail: "Then tap it", high: true },
+  prompt: { title: "Walk Around The Chalk Drawing", detail: "Then Tap It", high: true },
   hint: "Drag to walk round the chalk drawing and scroll to step in or back. Tap the drawing and it becomes real; tap the hole to turn it back to chalk.",
   notes: "A chalk drawing of a pit on a paved square at night. Walk round it, then tap it: the view sweeps through the one spot it was drawn for and, there, it becomes a real hole.",
   Scene

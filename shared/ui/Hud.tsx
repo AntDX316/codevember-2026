@@ -146,7 +146,7 @@ function DayRuler({ current }: { current: CodevemberDay }) {
   }, [current]);
 
   return (
-    <nav className="cv-ruler" ref={strip} aria-label="Codevember days">
+    <nav className="cv-ruler" ref={strip} aria-label="Codevember Days">
       {days.map((day) => {
         const isCurrent = day.day === current.day;
         const classes = [
@@ -195,7 +195,7 @@ const KEY_CAPS = [
 // The keys that fly the camera.
 function FlyKeys() {
   return (
-    <div className="cv-keys" role="img" aria-label="Use W, A, S and D to fly">
+    <div className="cv-keys" role="img" aria-label="Use W, A, S And D To Fly">
       {KEY_CAPS.map((key) => (
         <kbd key={key.code} style={{ gridArea: key.area }}>
           {key.label}
@@ -574,8 +574,8 @@ export function Hud({ day, hint, hintControls, prompt, notes, overview, Overlay,
     <TextMotion>
     <div className={`cv-hud ${hidden ? "cv-hud-hidden" : ""}`}>
       <header className="cv-bar">
-        <Link className="cv-pill cv-calendar-pill" aria-label="Back to calendar" href="/" prefetch={false}>
-          ← Back to calendar
+        <Link className="cv-pill cv-calendar-pill" aria-label="Back To Calendar" href="/" prefetch={false}>
+          ← Back To Calendar
         </Link>
         {notes || overview ? (
           <div className="cv-about" key={`about-${day.day}`}>
@@ -588,18 +588,18 @@ export function Hud({ day, hint, hintControls, prompt, notes, overview, Overlay,
           </div>
         ) : null}
         <div className="cv-bar-actions">
-        <a className="cv-pill cv-round" href={REPO} target="_blank" rel="noreferrer" aria-label="The code on GitHub" onClick={() => track("bar-github")}>
+        <a className="cv-pill cv-round" href={REPO} target="_blank" rel="noreferrer" aria-label="The Code On GitHub" onClick={() => track("bar-github")}>
           <GithubIcon />
         </a>
-        <a className="cv-pill cv-round" href={X_URL} target="_blank" rel="noreferrer" aria-label="Adam on X" onClick={() => track("bar-x")}>
+        <a className="cv-pill cv-round" href={X_URL} target="_blank" rel="noreferrer" aria-label="Adam On X" onClick={() => track("bar-x")}>
           <XIcon />
         </a>
-        <a className="cv-pill cv-round" href={LINKEDIN_URL} target="_blank" rel="noreferrer" aria-label="Adam on LinkedIn" onClick={() => track("bar-linkedin")}>
+        <a className="cv-pill cv-round" href={LINKEDIN_URL} target="_blank" rel="noreferrer" aria-label="Adam On LinkedIn" onClick={() => track("bar-linkedin")}>
           <LinkedInIcon />
         </a>
         <ShareButton day={day} />
         <button type="button" className="cv-pill" aria-pressed={soundOn} onClick={() => sound.toggle()}>
-          <Swap text={soundOn ? "Sound on" : "Sound off"} />
+          <Swap text={soundOn ? "Sound On" : "Sound Off"} />
         </button>
         <button
           type="button"
@@ -688,7 +688,7 @@ export function Hud({ day, hint, hintControls, prompt, notes, overview, Overlay,
               ) : null}
             </motion.div>
             <footer className="cv-panel-foot">
-              <div className="cv-choices cv-quality" role="radiogroup" aria-label="Render quality">
+              <div className="cv-choices cv-quality" role="radiogroup" aria-label="Render Quality">
                 {CHOICES.map((option) => (
                   <button
                     key={option.value}

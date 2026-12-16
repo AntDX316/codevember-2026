@@ -188,7 +188,7 @@ const day: DayDefinition = {
       ]
     }
   },
-  prompt: { title: "Tap to ping", detail: "Hold on it to keep sounding", low: true },
+  prompt: { title: "Tap To Ping", detail: "Hold On It To Keep Sounding", low: true },
   hint: "Tap the form, or the dark beside it, to send a ping across it. Hold to keep pinging; drag to turn.",
   notes: "A form in the dark, seen only by sonar: each ping draws contour lines of distance across its skin as the front sweeps over it.",
   overview: [

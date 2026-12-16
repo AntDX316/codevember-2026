@@ -2712,7 +2712,7 @@ const emerge: Variant = {
     emergeSpecies: { type: "choice", label: "Butterfly", short: "Butterfly", value: "morpho", options: ROTATION.map((name) => SPECIES_OPTIONS.find((o) => o.value === name)!) },
     emergeShell: { type: "choice", label: "Chrysalis", short: "Shell", value: "wax", options: SHELL_OPTIONS },
     emergeWeather: { type: "choice", label: "Weather", value: "dawn", options: VERSIONS.map((o) => ({ ...o, label: o.value === "golden" ? "Golden" : o.label })) },
-    emergeRegrow: { type: "action", label: "New chrysalis", short: "New" }
+    emergeRegrow: { type: "action", label: "New Chrysalis", short: "New" }
   },
   // No pills on a phone: the species come round in turn by themselves, and the settings stay in the panel. Eight pills
   // down its side covered the butterfly on the branch.

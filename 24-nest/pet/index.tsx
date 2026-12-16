@@ -375,10 +375,10 @@ const day: DayDefinition = {
       options: Object.entries(SHELLS).map(([value, s]) => ({ value, label: value[0].toUpperCase() + value.slice(1), swatch: [s.candy, s.button] })),
       value: "grape"
     },
-    speed: { type: "range", label: "Time speed", min: 0.5, max: 4, step: 0.1, value: 1 },
-    fresh: { type: "action", label: "New egg" }
+    speed: { type: "range", label: "Time Speed", min: 0.5, max: 4, step: 0.1, value: 1 },
+    fresh: { type: "action", label: "New Egg" }
   },
-  prompt: { title: "Pull the tab", detail: "Drag it out to switch the egg on", high: true },
+  prompt: { title: "Pull The Tab", detail: "Drag it out to switch the egg on", high: true },
   hint: "Drag the PULL tab out to switch it on. A picks, B chooses, C goes back; hold C (or poke the pin on the back) for a new egg. Drag anywhere else to turn it over.",
   notes: "A 90s keychain pet egg, hanging in a bedroom at night. Pull the tab, hatch it, and watch it build its nest. Keep it fed and happy, or it leaves.",
   Scene

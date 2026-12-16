@@ -376,8 +376,8 @@ export function Dunes({ desert, fine, inner }: { desert: Desert; fine: boolean; 
 
 export type Bend = "heat" | "lake" | "towers" | "ribbons";
 export const BENDS: { value: Bend; label: string }[] = [
-  { value: "heat", label: "Heat haze" },
-  { value: "lake", label: "Lake and heat" },
+  { value: "heat", label: "Heat Haze" },
+  { value: "lake", label: "Lake And Heat" },
   { value: "towers", label: "Fata Morgana" },
   { value: "ribbons", label: "Ribbons" }
 ];

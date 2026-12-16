@@ -35,7 +35,7 @@ const swaddle: Variant = {
       options: Object.entries(COLOURS).map(([value, swatch]) => ({ value, label: label(value), swatch: [swatch] }))
     },
     swaddleBreathing: { type: "toggle", label: "Breathing", value: true },
-    swaddleWrap: { type: "action", label: "Unwrap / rewrap" }
+    swaddleWrap: { type: "action", label: "Unwrap / Rewrap" }
   },
   view: { position: [1.1, 1.75, 5.9], target: [0, -0.1, 0], fov: 34 },
   look: { background: ROOM.horizon, exposure: 1.05, bloom: 0.18, bloomThreshold: 1.2, ao: 0.9, aoRadius: 0.25, vignette: 0.42, grain: 0.014 },

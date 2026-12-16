@@ -99,7 +99,7 @@ const rust: DayDefinition = {
   notes: "A rusted fence post, scanned and drawn as Gaussian splats by three.js's own WebGPU splat renderer.",
   overview: [
     {
-      title: "3D capture",
+      title: "3D Capture",
       points: [
         "A real beach post scanned by phone in Polycam; structure from motion solves the camera poses and a sparse point cloud.",
         "3D Gaussian splatting trains soft ellipsoids to match every frame, saved as a 12 MB SPZ of 875,000 Gaussians.",
@@ -114,7 +114,7 @@ const rust: DayDefinition = {
       ]
     },
     {
-      title: "Sea and sky",
+      title: "Sea And Sky",
       points: [
         "Day 7's Tessendorf FFT ocean mirrors the scene and fades into the photo's sea, with foam at its surf line.",
         "Boats and gulls are instanced meshes, gull wings flapped in the vertex shader, under a drifting cloud sheet.",

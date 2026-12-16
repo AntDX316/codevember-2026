@@ -344,9 +344,9 @@ export const phoneLike = () => typeof window !== "undefined" && window.matchMedi
 // they grow (metres a second), and how wide the shader draws them against that.
 export const veinStyle = uniform(0);
 export const VEINS = [
-  { label: "Glow threads", count: [9, 15], length: [0.06, 0.3], width: 0.00022, forks: 3, speed: 0.06, drawn: 3.4 },
+  { label: "Glow Threads", count: [9, 15], length: [0.06, 0.3], width: 0.00022, forks: 3, speed: 0.06, drawn: 3.4 },
   { label: "Roots", count: [4, 7], length: [0.15, 0.45], width: 0.0005, forks: 2, speed: 0.04, drawn: 2.6 },
   { label: "Web", count: [16, 26], length: [0.05, 0.22], width: 0.00014, forks: 4, speed: 0.1, drawn: 0.9 },
-  { label: "Soft glow", count: [7, 11], length: [0.08, 0.3], width: 0.00022, forks: 2, speed: 0.08, drawn: 6 },
+  { label: "Soft Glow", count: [7, 11], length: [0.08, 0.3], width: 0.00022, forks: 2, speed: 0.08, drawn: 6 },
   { label: "Pulse", count: [9, 15], length: [0.06, 0.3], width: 0.00022, forks: 3, speed: 0.09, drawn: 1.2 }
 ];

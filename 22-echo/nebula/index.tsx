@@ -195,7 +195,7 @@ const day: DayDefinition = {
   settings: {
     smoke: { type: "range", label: "Smoke", min: 0.5, max: 1.8, step: 0.05, value: 1, reset: 1 }
   },
-  prompt: { title: "Tap the cloud", detail: "Hold to keep sounding; drag around it to turn", low: true },
+  prompt: { title: "Tap The Cloud", detail: "Hold to keep sounding; drag around it to turn", low: true },
   hint: "Tap the smoke to send a pulse through it: a shell of light slices the cloud, and its dense knots answer with echoes. Hold for a sweep.",
   notes: "A cloud of dark smoke sounded like sonar: each pulse is a shell of light slicing through it, and every dense knot it reaches answers with an echo of its own.",
   overview: [

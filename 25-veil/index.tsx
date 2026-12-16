@@ -11,7 +11,7 @@ const day: DayDefinition = {
   ...ember,
   overview: [
     {
-      title: "Cloth in Blender",
+      title: "Cloth In Blender",
       points: [
         "Blender's cloth solver first draped sheets over a seated CC0 body, headless: pinned at the crown, colliding, baked offline.",
         "None held the wrapped layers we wanted, so the front was built from a depth map; the unseen back is a cloth sim on a shell.",
@@ -19,14 +19,14 @@ const day: DayDefinition = {
       ]
     },
     {
-      title: "Structure from a depth map",
+      title: "Structure From A Depth Map",
       points: [
         "MoGe-3 ViT-G gives metric depth and normals for the front; smoothed along its folds, not across, and deepened where they read faint.",
         "The front ships as a 16-bit depth grid, built into a mesh in a worker off the main thread; phones build every other pixel."
       ]
     },
     {
-      title: "Stone, glass and light",
+      title: "Stone, Glass And Light",
       points: [
         "Marble, glass and obsidian are TSL nodes reflecting or bending a procedural room in the background's colours; the floor is the same.",
         "Behind them, Tension's recipe: a sky of soft blots and drifting bokeh, held out of focus by depth of field on the statues.",

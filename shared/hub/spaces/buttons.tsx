@@ -187,16 +187,16 @@ export function SolidButtons({ month, layout }: { month: THREE.Object3D; layout:
     const { at: lead, text: textWidth, w: natural } = goLabel(measuring, fonts);
     // Whole pixels across, so that drawn flat it lies on the screen's pixels.
     const w = Math.ceil(natural);
-    // In the calendar it says the way back, shorter: "Back to 2D", the 2D as bold, and the pill as much narrower.
+    // In the calendar it says the way back, shorter: "Back To 2D", the 2D as bold, and the pill as much narrower.
     measuring.font = font;
-    const backAt = measuring.measureText("Back to").width + 5;
+    const backAt = measuring.measureText("Back To").width + 5;
     measuring.font = where;
     const backWidth = Math.ceil(backAt + measuring.measureText("2D").width) + 2;
     const narrower = w - Math.ceil(SIZE.padding * 2 + backWidth + 10 + SIZE.arrow);
     measure.dispose();
     const label = (c: CanvasRenderingContext2D, view: "2D" | "3D", x: number) => {
       c.font = font;
-      c.fillText("Explore projects in", x, h / 2);
+      c.fillText("Explore Projects In", x, h / 2);
       c.font = where;
       c.fillText(view, x + lead, h / 2 + 0.5);
     };
@@ -230,7 +230,7 @@ export function SolidButtons({ month, layout }: { month: THREE.Object3D; layout:
     const toWorld = draw("3D");
     const toPage = words(backWidth, h, (c) => {
       c.font = font;
-      c.fillText("Back to", 0, h / 2);
+      c.fillText("Back To", 0, h / 2);
       c.font = where;
       c.fillText("2D", backAt, h / 2 + 0.5);
     });

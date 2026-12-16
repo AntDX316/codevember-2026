@@ -316,7 +316,7 @@ const day: DayDefinition = {
     rain: { type: "range", label: "Rain", min: 0.2, max: 2, step: 0.01, value: 1, reset: 1 }
   },
   phoneDock: ["rain"],
-  prompt: { title: "Tap to clap", detail: "Hold for a louder clap, drag for heavier rain", low: true },
+  prompt: { title: "Tap To Clap", detail: "Hold for a louder clap, drag for heavier rain", low: true },
   hint: "Tap the garden to clap; hold for louder. Drag to make it rain harder where you hold.",
   notes: "A dark garden at night, seen only by sound: every raindrop throws off a small echo that sketches the edges around it. Clap and the whole garden shows for a moment.",
   overview: [

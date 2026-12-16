@@ -12,9 +12,9 @@ import { returnState } from "./returning";
 // How far along the bar is at each step of the stage's load, and what it says, as the day loader has it (ui/Loader.tsx).
 const STEPS = {
   swap: { to: 0, seconds: 0, label: "Loading" },
-  engine: { to: 0.3, seconds: 6, label: "Starting the renderer" },
-  scene: { to: 0.55, seconds: 5, label: "Loading the scene" },
-  shaders: { to: 0.94, seconds: 14, label: "Compiling shaders" },
+  engine: { to: 0.3, seconds: 6, label: "Starting The Renderer" },
+  scene: { to: 0.55, seconds: 5, label: "Loading The Scene" },
+  shaders: { to: 0.94, seconds: 14, label: "Compiling Shaders" },
   done: { to: 1, seconds: 0.3, label: "Ready" }
 } as const;
 
@@ -137,9 +137,9 @@ export function HubPage({ hubPosters }: { hubPosters: string[] }) {
                     <span style={{ transform: `scaleX(${armed ? step.to : 0})`, transitionDuration: `${step.seconds}s` }} />
                   </div>
                 </div>
-                <button type="button" className="cv-space-go cv-pre-go" disabled={!ready} onClick={explore} title={preface.failed ? "3D could not start on this device" : undefined}>
+                <button type="button" className="cv-space-go cv-pre-go" disabled={!ready} onClick={explore} title={preface.failed ? "3D Could Not Start On This Device" : undefined}>
                   <span className="cv-pre-go-label">
-                    Explore projects in <b>3D</b>
+                    Explore Projects In <b>3D</b>
                   </span>
                   <span aria-hidden="true">→</span>
                 </button>
@@ -177,7 +177,7 @@ export function HubPage({ hubPosters }: { hubPosters: string[] }) {
               );
             })}
             {left !== null ? (
-              <li className="cv-pre-left" aria-label={left > 0 ? `${left} days left` : "That's a wrap"}>
+              <li className="cv-pre-left" aria-label={left > 0 ? `${left} days left` : "That's A Wrap"}>
                 {left > 0 ? <b>{left}</b> : null}
                 <span>{left > 1 ? "Days left" : left === 1 ? "Day left" : "That's a wrap"}</span>
               </li>

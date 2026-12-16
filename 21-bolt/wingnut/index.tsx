@@ -22,9 +22,9 @@ import { HOVER, PHONE, RIG } from "./rig";
 import { boltGeometry, hexNut, tHandle, wingNut, type Thing } from "./shapes";
 
 const OBJECTS = [
-  { value: "wing", label: "Wing nut", short: "Wing nut" },
-  { value: "tee", label: "T-handle", short: "T-handle" },
-  { value: "hex", label: "Hex nut", short: "Hex nut" }
+  { value: "wing", label: "Wing Nut", short: "Wing Nut" },
+  { value: "tee", label: "T-Handle", short: "T-handle" },
+  { value: "hex", label: "Hex Nut", short: "Hex Nut" }
 ];
 
 // How much harder a flick throws than the hand moves (more on a phone's short swipes), and the fastest spin it can
@@ -435,19 +435,19 @@ const day: DayDefinition = {
   passes: { bounce: false, haze: false, overlay: true, depthOfField: { range: 2.2 } },
   settings: {
     object: { type: "choice", label: "Spin", value: "wing", options: OBJECTS },
-    timeSpeed: { type: "range", label: "Time speed", short: "Time", min: 0.1, max: 1, step: 0.01, value: 1, reset: 1 },
-    axis: { type: "toggle", label: "Show spin axis", short: "Axis", value: false },
-    reset: { type: "action", label: "Back on the bolt" }
+    timeSpeed: { type: "range", label: "Time Speed", short: "Time", min: 0.1, max: 1, step: 0.01, value: 1, reset: 1 },
+    axis: { type: "toggle", label: "Show Spin Axis", short: "Axis", value: false },
+    reset: { type: "action", label: "Back On The Bolt" }
   },
   phoneDock: ["object", "timeSpeed"],
   phonePills: ["reset", "axis"],
   // Which way unscrews it from the opening view: down across the bolt on a desktop, to the right on a phone.
-  prompt: PHONE ? { title: "Flick a wing to the right", detail: "Spin the nut off the bolt", low: true } : { title: "Flick a wing downward", detail: "Spin the nut off the bolt, then watch it in the air", high: true },
+  prompt: PHONE ? { title: "Flick A Wing To The Right", detail: "Spin The Nut Off The Bolt", low: true } : { title: "Flick A Wing Downward", detail: "Spin the nut off the bolt, then watch it in the air", high: true },
   hint: "Flick a wing to spin the nut off the end of the bolt. In the air it turns about its middle axis, which is unstable, so it flips right over every second or two. Catch it and spin it again, slow time down, or try the hex nut, which never flips.",
   notes: "The zero-gravity wing nut: spun off a bolt in a sunlit cabin, it tumbles over and over by itself, the Dzhanibekov effect.",
   overview: [
     {
-      title: "The flip",
+      title: "The Flip",
       points: [
         "Off the thread the nut is a free rigid body: its angular momentum is fixed and its turning is ω = R I⁻¹ Rᵀ L.",
         "The quaternion is stepped with RK4 480 times a second; spun about its middle axis, a 1–2% wobble grows until it turns right over.",
@@ -455,7 +455,7 @@ const day: DayDefinition = {
       ]
     },
     {
-      title: "The thread",
+      title: "The Thread",
       points: [
         "On the bolt the nut has one freedom: each turn carries it one pitch along, so a flick screws it off the end.",
         "Each shape's inertia is measured at load by filling its own solid with up to two million points."

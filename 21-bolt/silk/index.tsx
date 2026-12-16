@@ -483,30 +483,30 @@ const day: DayDefinition = {
     },
     weight: { type: "range", label: "Weight", min: 0, max: 1, step: 0.01, value: 0.35, reset: 0.35 },
     breeze: { type: "range", label: "Breeze", min: 0, max: 1, step: 0.01, value: 0.5, reset: 0.5 },
-    rollBack: { type: "action", label: "Roll back" }
+    rollBack: { type: "action", label: "Roll Back" }
   },
   phoneDock: ["silk", "weight"],
   phoneDockPills: ["rollBack"],
-  prompt: { title: "Pull the loose end", detail: "Or spin the bolt", ...(PHONE ? { low: true } : { high: true }) },
+  prompt: { title: "Pull The Loose End", detail: "Or Spin The Bolt", ...(PHONE ? { low: true } : { high: true }) },
   hint: "Pull the loose end of the silk to unroll the bolt, and flick it to send waves down the cloth. Spin the bolt itself to spill it out; Roll back winds it on again.",
   notes: "A bolt of shot silk in a beam of light. Pull the loose end and the roll spins, paying out a long sheet of cloth that floats and folds in the air.",
   overview: [
     {
-      title: "The cloth",
+      title: "The Cloth",
       points: [
         "Eight metres of silk as one particle grid, up to 48 × 320, stepped on the GPU: Verlet, then Jacobi passes for stretch, shear and bend.",
         "Tethers to the bolt and to the hand hold its length in one step; air drags hardest on cloth moving face first, so it floats and billows."
       ]
     },
     {
-      title: "The bolt",
+      title: "The Bolt",
       points: [
         "Wound cloth sits on its exact spiral; the roll's spin, mass and friction are stepped from how far the hand pulls past the free cloth.",
         "As the bolt turns, rows leave it with its surface speed; Roll back reels the cloth in along the line it leaves by."
       ]
     },
     {
-      title: "Shot silk",
+      title: "Shot Silk",
       points: [
         "Warp and weft of two colours: face on it shows one, at a slant the other, with an anisotropic highlight drawn along the threads.",
         "Slubs, a woven selvedge and light through the thin cloth, in a soft beam with lit floaters, soft shadows and depth of field."

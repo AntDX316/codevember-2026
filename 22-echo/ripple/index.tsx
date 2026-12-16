@@ -244,7 +244,7 @@ const day: DayDefinition = {
       options: Object.entries(FINISHES).map(([value, f]) => ({ value, label: f.label, swatch: f.swatch }))
     }
   },
-  prompt: { title: "Tap the drop", detail: "Hold to make it sing", high: true },
+  prompt: { title: "Tap The Drop", detail: "Hold To Make It Sing", high: true },
   hint: "Tap the drop to ring it; hold to sing a tone. Drag around it to turn.",
   notes: "A drop of liquid metal that rings like a bell: each tap's ripples race round it, collide on the far side and echo home.",
   overview: [

@@ -401,14 +401,14 @@ const day: DayDefinition = {
   look: { background: "#000000", exposure: 1.0, bloom: 0.3, bloomThreshold: 1.1, gi: 0, ao: 0, vignette: 0.55, grain: 0.02, haze: 0 },
   passes: { bounce: false, haze: false, overlay: true, temporal: false, occlusion: false },
   settings: {
-    activity: { type: "range", label: "Flashes in the cloud", short: "Flashes", min: 0, max: 2, step: 0.01, value: 1, reset: 1 },
+    activity: { type: "range", label: "Flashes In The Cloud", short: "Flashes", min: 0, max: 2, step: 0.01, value: 1, reset: 1 },
     rain: { type: "range", label: "Rain", min: 0, max: 2, step: 0.01, value: 1, reset: 1 },
-    slow: { type: "toggle", label: "Slow motion", value: false }
+    slow: { type: "toggle", label: "Slow Motion", value: false }
   },
   phoneDock: ["activity", "rain"],
   phonePills: ["slow"],
   // Low on the screen, over the sea it asks to be tapped, clear of the cloud.
-  prompt: { title: "Tap the sea to call down lightning", detail: "Drag across the water to move the rain", low: true },
+  prompt: { title: "Tap The Sea To Call Down Lightning", detail: "Drag across the water to move the rain", low: true },
   hint: "Tap the dark water to call a strike there; drag across it to sweep the rain. Tap the cloud to light it from inside. Slow motion shows the leader feeling its way down.",
   notes: "A lone thundercloud over a black, still sea, flickering with lightning inside it. Tap the water and a bolt finds its way down to it.",
   overview: [

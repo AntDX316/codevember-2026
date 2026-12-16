@@ -10,7 +10,7 @@ const day: DayDefinition = {
   ...warm,
   overview: [
     {
-      title: "The dial",
+      title: "The Dial",
       points: [
         "One number drives the whole scene: the room's temperature, easing after the set one. Snow, frost, wet, light, snowfall and the chicks' mood all follow it through shared uniforms, so turning the dial changes no geometry and compiles nothing",
         "The display is drawn by its shader from a sheet of glyphs painted once at load: digits, ticks lit from the room's temperature to the set one, HEATING or a leaf",
@@ -18,14 +18,14 @@ const day: DayDefinition = {
       ]
     },
     {
-      title: "Snow and melt",
+      title: "Snow And Melt",
       points: [
         "Snow lies as a second draw of each limb, the nest's rim and the dial's ring, pushed out along the normals by how upward they face and patchy noise; as it melts the caps thin and break up",
         "Meltwater drips are one instanced draw, swelling and falling in the vertex shader"
       ]
     },
     {
-      title: "Nest and chicks",
+      title: "Nest And Chicks",
       points: [
         "The nest is a couple of hundred bark-scanned twigs and fifteen hundred grass strands wound round the cup, merged into a handful of draws",
         "The chicks' down grows in tufts of fine barbs, each a camera-facing ribbon; puffed out in the cold, sleek in the heat"

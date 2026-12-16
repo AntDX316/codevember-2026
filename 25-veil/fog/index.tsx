@@ -192,11 +192,11 @@ const day: DayDefinition = {
   settings: {
     fog: { type: "range", label: "Fog", min: 0.3, max: 2, step: 0.01, value: 1, reset: 1 },
     wind: { type: "range", label: "Wind", min: 0, max: 2, step: 0.01, value: 1, reset: 1 },
-    horn: { type: "action", label: "Sound the foghorn" }
+    horn: { type: "action", label: "Sound The Foghorn" }
   },
   phoneDock: ["fog", "wind"],
   phonePills: ["horn"],
-  prompt: { title: "Drag through the fog", detail: "Sweep it aside to see the coast", low: true },
+  prompt: { title: "Drag Through The Fog", detail: "Sweep It Aside To See The Coast", low: true },
   hint: "Drag across the fog to sweep it aside; it drifts on the wind and rolls back in. The lighthouse's beams sweep round through it.",
   notes: "A lighthouse on a headland at night, across a cove, with a fog bank rolling in off the sea. Its beams sweep through the fog as shafts of light; sweep the fog aside with your hand.",
   Scene

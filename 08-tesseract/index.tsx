@@ -61,7 +61,7 @@ const tesseract: DayDefinition = {
       ]
     },
     {
-      title: "The fourth dimension",
+      title: "The Fourth Dimension",
       points: [
         "The tesseract lives on the 3-sphere, turned by a 4×4 matrix, then brought down by stereographic projection, so straight edges arrive as circles.",
         "Folding by symmetry turns 32 edges into 4 arcs and 16 joints into 1, so each step tests only a handful of shapes."

@@ -242,12 +242,12 @@ const day: DayDefinition = {
   },
   phonePills: ["palette"],
   // Above the cloud on a desktop; on a phone, small and clear of it.
-  prompt: { title: "Tap to sound the dust", detail: "Hold for a train of pulses · drag to turn", ...(PHONE ? { low: true } : { high: true }) },
+  prompt: { title: "Tap To Sound The Dust", detail: "Hold for a train of pulses · drag to turn", ...(PHONE ? { low: true } : { high: true }) },
   hint: "Tap to send a pressure wave through the dust; its echo outlines a hidden form. Hold for a train of pulses. Drag to turn.",
   notes: "Sounding the dust: a pressure wave sweeps a cloud of tumbling flecks, and its echo off a form no one can see draws that form in glints.",
   overview: [
     {
-      title: "The wave",
+      title: "The Wave",
       points: [
         "Each tap sends a spherical front at 2.2 m/s; the flecks it passes are kicked along it, spin up and flash, then the air settles them.",
         "The echo leaves each point of the hidden form as the front touches it, so it grows outward in the form's shape and lights the flecks it passes cool."
