@@ -1,4 +1,4 @@
 {
-  "installCommand": "true",
+  "installCommand": "bash scripts/build-hosted.sh setup",
   "buildCommand": "bash scripts/build-hosted.sh"
 }

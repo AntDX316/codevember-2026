@@ -8,7 +8,7 @@ const display = Darker_Grotesque({ subsets: ["latin"], variable: "--font-display
 const body = Karla({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 
 export const metadata: Metadata = {
-  other: { "application-version": "0.1.1" },
+  other: { "application-version": "0.1.2" },
   title: "Codevember 2026",
   description: "One word, one real-time 3D experience, every day of November 2026."
 };

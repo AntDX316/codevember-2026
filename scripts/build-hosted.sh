@@ -23,5 +23,8 @@ curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location \
   -o "$tools_dir/deno.zip"
 unzip -q "$tools_dir/deno.zip" -d "$tools_dir"
 export PATH="$tools_dir:$PATH"
-deno task setup
-deno task build
+if [[ "${1:-}" == setup ]]; then
+  deno task setup
+else
+  deno task build
+fi
