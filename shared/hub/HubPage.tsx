@@ -121,7 +121,7 @@ export function HubPage({ hubPosters }: { hubPosters: string[] }) {
               <a className="cv-pre-round" href={X_URL} target="_blank" rel="noreferrer" aria-label="X">
                 <XIcon size={18} />
               </a>
-              <a className="cv-pre-round" href={REPO} target="_blank" rel="noreferrer" aria-label="Github">
+              <a className="cv-pre-round" href={REPO} target="_blank" rel="noreferrer" aria-label="GitHub">
                 <GithubIcon size={20} />
               </a>
               <a className="cv-pre-round" href={LINKEDIN_URL} target="_blank" rel="noreferrer" aria-label="LinkedIn">
@@ -177,9 +177,9 @@ export function HubPage({ hubPosters }: { hubPosters: string[] }) {
               );
             })}
             {left !== null ? (
-              <li className="cv-pre-left" aria-label={left > 0 ? `${left} days left` : "That's A Wrap"}>
+              <li className="cv-pre-left" aria-label={left > 0 ? `${left} ${left === 1 ? "Day" : "Days"} Left` : "That's A Wrap"}>
                 {left > 0 ? <b>{left}</b> : null}
-                <span>{left > 1 ? "Days left" : left === 1 ? "Day left" : "That's a wrap"}</span>
+                <span>{left > 1 ? "Days Left" : left === 1 ? "Day Left" : "That's A Wrap"}</span>
               </li>
             ) : null}
           </ol>

@@ -23,7 +23,7 @@ export function HubHud() {
           </button>
         ) : null}
         <button type="button" className="cv-pill" disabled={moving} onClick={() => requestView(view === "2d" ? "3d" : "2d")}>
-          {view === "2d" ? "Explore projects in 3D" : "Explore projects in 2D"}
+          {view === "2d" ? "Explore Projects In 3D" : "Explore Projects In 2D"}
         </button>
       </div>
       <p className={`cv-hub-hint ${view === "3d" && !moving ? "cv-hub-hint-on" : ""}`} aria-hidden={view !== "3d"}>

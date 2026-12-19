@@ -183,15 +183,13 @@
   }
 }
 
-/* Across the top in both views, in the window's corners: Adam's name home on the left; on the right, sound in the world. */
+/* Leave the top left clear for the calendar link, including during the finale. */
 .cv-space-marks {
   position: absolute;
   top: max(20px, env(safe-area-inset-top));
-  left: max(20px, env(safe-area-inset-left));
   right: max(20px, env(safe-area-inset-right));
   display: flex;
   align-items: center;
-  justify-content: space-between;
   pointer-events: auto;
 }
 
@@ -348,6 +346,8 @@
   background: transparent;
   color: inherit;
   font: inherit;
+  font-size: 16px;
+  min-height: 34px;
   padding-right: 14px;
   cursor: pointer;
   background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
@@ -886,4 +886,14 @@
   top: max(20px, env(safe-area-inset-top));
   left: max(20px, env(safe-area-inset-left));
   touch-action: manipulation;
+}
+
+@media (max-width: 360px) {
+  .cv-finale-calendar {
+    left: max(10px, env(safe-area-inset-left));
+  }
+
+  .cv-space-marks {
+    right: max(10px, env(safe-area-inset-right));
+  }
 }

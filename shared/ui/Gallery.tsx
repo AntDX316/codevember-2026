@@ -19,7 +19,7 @@ export function Gallery() {
       <motion.header className="cv-gallery-head" variants={inTurn(0.1, 0.05)} initial="hidden" animate="show">
         <motion.div className="cv-gallery-top" variants={rise}>
           <a className="cv-mark cv-github" href={REPO} target="_blank" rel="noreferrer">
-            Github
+            GitHub
             <GithubIcon size={14} />
           </a>
         </motion.div>

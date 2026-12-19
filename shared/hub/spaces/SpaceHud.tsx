@@ -79,7 +79,7 @@ export function SpaceHud() {
             <XIcon size={13} />
           </a>
           <a className="cv-mark" href={REPO} target="_blank" rel="noreferrer">
-            Github
+            GitHub
             <GithubIcon size={14} />
           </a>
           <a className="cv-mark" href={LINKEDIN_URL} target="_blank" rel="noreferrer">
@@ -88,7 +88,7 @@ export function SpaceHud() {
           </a>
         </nav>
         <button type="button" className="cv-space-go" disabled={moving} onClick={() => requestView(view === "2d" ? "3d" : "2d")}>
-          {view === "2d" ? "Explore projects in 3D" : "Back To 2D"}
+          {view === "2d" ? "Explore Projects In 3D" : "Back To 2D"}
           <span aria-hidden="true">→</span>
         </button>
       </div>

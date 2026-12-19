@@ -1,3 +1,8 @@
+## 0.2.1 (2026-12-19)
+
+- Moved the Dissolve selector clear of Back To Calendar and enlarged the picker text for phones.
+- Corrected control labels in the calendar, Orrery and Pendulum.
+
 ## 0.2.0 (2026-12-19)
 
 - Added Mission: Undertow to Day 17, Kelp. Swim through a moonlit reef, track sonar contacts and restore power to Echo 02.

@@ -454,8 +454,8 @@ const pendulum: DayDefinition = {
       label: "Vessel",
       options: [
         { value: "can", label: "Can · 1 Hole", short: "Can" },
-        { value: "three", label: "Bucket · 3 Holes", short: "3 holes" },
-        { value: "five", label: "Bucket · 5 Holes", short: "5 holes" },
+        { value: "three", label: "Bucket · 3 Holes", short: "3 Holes" },
+        { value: "five", label: "Bucket · 5 Holes", short: "5 Holes" },
         { value: "slot", label: "Bucket · Slot", short: "Slot" }
       ],
       value: "can"

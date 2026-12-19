@@ -10,7 +10,7 @@ const body = Karla({ subsets: ["latin"], variable: "--font-body", display: "swap
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  other: { "application-version": "0.2.0" },
+  other: { "application-version": "0.2.1" },
   title: "Codevember 2026",
   description: "One word, one real-time 3D experience, every day of November 2026."
 };
