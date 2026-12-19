@@ -1,6 +1,6 @@
-// Where Adam is, and where every day lives: the one place the follow links and shares take their addresses from.
+// Share this collection and keep the author's profile links.
 export { REPO } from "./github";
-export const SITE = "https://adamwebsite.com";
+export const SITE = "https://codevember-collection-antdx316.vercel.app";
 export const X_HANDLE = "ajc_builds";
 export const X_URL = `https://x.com/${X_HANDLE}`;
 export const LINKEDIN_URL = "https://www.linkedin.com/in/adamchernick/";

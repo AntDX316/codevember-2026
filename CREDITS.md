@@ -130,6 +130,8 @@ The fish is the [Barramundi Fish](https://github.com/KhronosGroup/glTF-Sample-As
 
 ## Kelp
 
+[Mission: Undertow](17-kelp/mission-undertow/) shares the Kelp scans and uses [three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) by Garrett Johnson (MIT) to anchor growth to the reef. The public dive synthesizes its sound effects locally.
+
 The rocks, reef and sand on the floor of Kelp are scans from [Poly Haven](https://polyhaven.com), all CC0, so no credit is required, but it is due. With those listed under Sea floor above (Rock Moss Set 02, Rock 09, Namaqualand Boulder 03 and Sand 01):
 
 | Asset | By |

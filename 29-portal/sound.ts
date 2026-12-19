@@ -1,4 +1,5 @@
 import { sound } from "../shared/engine/sound";
+import { hasOptionalMedia } from "../shared/engine/optionalMedia";
 
 // Every sound a portal makes, all but two synthesised: a deep whoomp as it is called up, a whoosh as it is thrown, a sub
 // drop and splat as it lands, a chord when the two link, the recorded cinematic whoosh as you walk through, its collapse,
@@ -79,7 +80,7 @@ function loadRecordings() {
   recordingsAsked = true;
   const Offline = window.OfflineAudioContext;
   if (!Offline) return;
-  const load = (url: string) =>
+  const load = (url: string) => !hasOptionalMedia(url) ? Promise.resolve(null) :
     fetch(url)
       .then((answer) => (answer.ok ? answer.arrayBuffer() : null))
       .then((data) => (data ? new Offline(1, 1, 48000).decodeAudioData(data) : null))

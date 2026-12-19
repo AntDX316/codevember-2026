@@ -2,7 +2,7 @@
 
 import { useFrame, useThree } from "@react-three/fiber";
 import { useMemo } from "react";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import {
   Fn,
   abs,
@@ -33,6 +33,7 @@ import { CULL, look, seen, sendFirst } from "./cull";
 import { lehmer } from "../shared/engine/random";
 import { floorAt } from "./kelp";
 import { stirs, type Stir } from "./stir";
+import { shelfCos, shelfSin, shelfStart } from "./shelf";
 import { underSea } from "./shade";
 import type { School } from "./versions";
 import { SURFACE, haze, sea, stirred, through } from "./water";
@@ -242,7 +243,7 @@ const KINDS: Record<School["kind"], Kind> = {
 // One unit long, head at +x, built from rings round a body that is deepest a third back from the head, narrowing to a
 // slim wrist before the tail. Each vertex carries 0 on the body and 1 on a fin, for the fins to be paler and let light
 // through. Fins: a forked tail, a long fin down the back, one under the tail, and a pair at the gills and the belly.
-function fishShape(along = 30, round = 16) {
+function fishShape(along = 30, round = 16, dive = false) {
   const body = (u: number) => {
     // Height round the body from the snout back: rounded at the head, deepest at a third, a slim wrist at the tail.
     const head = Math.pow(Math.sin(Math.PI * 0.5 * Math.min(1, u / 0.32)), 0.75);
@@ -261,7 +262,10 @@ function fishShape(along = 30, round = 16) {
       const a = (j / round) * Math.PI * 2;
       // A little fuller below than above, as a belly.
       const y = Math.cos(a) * h * (Math.cos(a) < 0 ? 0.92 : 1);
-      pts.push(x, y, Math.sin(a) * w);
+      // Raised cornea and the lip of the gill plate catch a turning highlight.
+      const eye = along > 60 ? 0.006 * Math.exp(-((x - 0.405) ** 2 + (y - 0.024) ** 2) / 0.00019) : 0;
+      const lip = along > 60 ? 0.003 * Math.exp(-((x - 0.342 + 6 * y * y) ** 2) / 0.00011) : 0;
+      pts.push(x, y, Math.sin(a) * (w + eye + lip));
     }
   }
   for (let i = 0; i < along; i++)
@@ -273,6 +277,7 @@ function fishShape(along = 30, round = 16) {
   const trunk = new THREE.BufferGeometry();
   trunk.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
   trunk.setIndex(idx);
+  if (dive) closeBody(trunk, along, round);
   trunk.computeVertexNormals();
   return withFins(trunk, [
     // A forked tail.
@@ -288,15 +293,15 @@ function fishShape(along = 30, round = 16) {
         [-0.5, -0.12],
         [-0.55, -0.15],
         [-0.43, -0.02]
-      ]
+      ], along>60
     ),
     // A long fin down the back, spiny and taller in front, and one under the tail, both grown from the body's outline.
     median(
       (x) => profile(x),
       0.19,
       -0.25,
-      (t) => 0.07 * Math.min(1, t / 0.1) * (1 - 0.35 * t) * Math.min(1, (1 - t) / 0.18),
-      0.02
+      (t) => 0.07 * (along>60?1-.075*Math.sin(t*Math.PI*11)**2:1) * Math.min(1, t / 0.1) * (1 - 0.35 * t) * Math.min(1, (1 - t) / 0.18),
+      0.02, along>60?64:8
     ),
     median(
       (x) => -profile(x) * 0.92,
@@ -315,7 +320,8 @@ function fishShape(along = 30, round = 16) {
         [0.22, -0.08]
       ],
       0.035,
-      0.6
+      0.6,
+      along > 60 ? 20 : 0
     ),
     side(
       [0.15, -0.085],
@@ -325,14 +331,43 @@ function fishShape(along = 30, round = 16) {
         [0.1, -0.1]
       ],
       0.025,
-      0.4
+      0.4,
+      along > 60 ? 12 : 0
     )
-  ]);
+  ], dive);
+}
+
+// Paired shark fins have a rounded leading edge, a thin trailing edge and a swept,
+// slightly drooping tip. Cross sections taper in chord and thickness toward the tip.
+function sharkFoils(rootX: number, rootY: number, halfWidth: number, span: number, chord: number, sections: number, sides: number) {
+  const pts: number[] = [];
+  for (const side of [-1, 1]) {
+    const point = (t: number, angle: number) => {
+      const c = chord * Math.pow(1 - 0.996 * t, 0.68);
+      const along = (1 - Math.cos(angle)) * 0.5;
+      return [
+        rootX - span * (0.26 * t + 0.55 * t * t) - along * c,
+        rootY - span * t * 0.22 + c * 0.085 * Math.sin(angle) * (1 - 0.6 * along),
+        side * (halfWidth + span * t)
+      ];
+    };
+    for (let ring = 0; ring < sections; ring++) {
+      for (let j = 0; j < sides; j++) {
+        const a = point(ring / sections, j * Math.PI * 2 / sides);
+        const b = point((ring + 1) / sections, j * Math.PI * 2 / sides);
+        const c = point((ring + 1) / sections, (j + 1) * Math.PI * 2 / sides);
+        const d = point(ring / sections, (j + 1) * Math.PI * 2 / sides);
+        if (side > 0) pts.push(...a, ...c, ...b, ...a, ...d, ...c);
+        else pts.push(...a, ...b, ...c, ...a, ...c, ...d);
+      }
+    }
+  }
+  return pts;
 }
 
 // A shark, one unit long, head at +x: a long body with a pointed snout, a tall fin on the back and a small one behind
 // it, broad fins swept back from the gills, and a tail with a long upper lobe.
-function sharkShape(along = 34, round = 16) {
+function sharkShape(along = 34, round = 16, sculpted = false) {
   const height = (u: number) => {
     const nose = Math.pow(Math.min(1, u / 0.3), 0.6);
     const tail = 1 - Math.pow(Math.max(0, (u - 0.3) / 0.7), 1.2) * 0.9;
@@ -345,13 +380,17 @@ function sharkShape(along = 34, round = 16) {
     const u = i / along;
     const x = 0.5 - u * 0.84;
     const { nose, h } = height(u);
-    const w = h * 0.85;
+    const w = h * (sculpted ? 0.88 + 0.42 * Math.exp(-((u - 0.13) ** 2) / 0.024) : 0.85);
     for (let j = 0; j <= round; j++) {
       const a = (j / round) * Math.PI * 2;
       // Flat underneath, the snout sloping down to it.
       const c = Math.cos(a);
       const y = c > 0 ? c * h : c * h * 0.7;
-      pts.push(x, y - (1 - nose) * 0.01, Math.sin(a) * w);
+      const jawY = y - (1 - nose) * 0.01;
+      const eye = along > 60 ? 0.004 * Math.exp(-((x - 0.42) ** 2 + (jawY - 0.014) ** 2) / 0.0001) : 0;
+      const gills = along > 60 && x > 0.25 && x < 0.34
+        ? 0.002 * Math.cos((x - 0.3) * Math.PI / 0.008) * Math.exp(-(jawY ** 2) / 0.00065) : 0;
+      pts.push(x, jawY, Math.sin(a) * (w + eye + gills));
     }
   }
   for (let i = 0; i < along; i++)
@@ -363,6 +402,7 @@ function sharkShape(along = 34, round = 16) {
   const trunk = new THREE.BufferGeometry();
   trunk.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
   trunk.setIndex(idx);
+  if (sculpted) closeBody(trunk, along, round);
   trunk.computeVertexNormals();
   return withFins(trunk, [
     fan(
@@ -376,10 +416,10 @@ function sharkShape(along = 34, round = 16) {
         [-0.4, -0.02],
         [-0.44, -0.07],
         [-0.38, -0.04]
-      ]
+      ], along>60
     ),
     // The tall fin on the back, swept back, a small second one behind it, and one underneath, grown from the body.
-    median(top, 0.13, -0.05, (t) => 0.13 * Math.min(t / 0.55, (1 - t) / 0.45) ** 0.8, 0.5),
+    median(top, 0.13, -0.05, (t) => 0.13 * Math.min(t / 0.55, (1 - t) / 0.45) ** 0.8, 0.5, along>60?48:8),
     median(top, -0.17, -0.235, (t) => 0.035 * Math.min(t / 0.5, (1 - t) / 0.5), 0.4),
     median(
       (x) => -top(x) * 0.7,
@@ -388,22 +428,34 @@ function sharkShape(along = 34, round = 16) {
       (t) => -0.03 * Math.min(t / 0.5, (1 - t) / 0.5),
       0.4
     ),
-    side(
-      [0.2, -0.04],
-      [
-        [0.21, -0.04],
-        [0.06, -0.09],
-        [0.03, -0.12],
-        [0.12, -0.05]
-      ],
-      0.06,
-      0.25
-    )
-  ]);
+    ...(sculpted
+      ? [
+          sharkFoils(0.22, -0.018, 0.034, 0.18, 0.132, along > 60 ? 18 : along > 30 ? 8 : 3, along > 60 ? 16 : along > 30 ? 8 : 4),
+          sharkFoils(-0.1, -0.023, 0.021, 0.058, 0.064, along > 30 ? 5 : 2, along > 30 ? 6 : 4)
+        ]
+      : [side([0.2, -0.04], [[0.21, -0.04], [0.06, -0.09], [0.03, -0.12], [0.12, -0.05]], 0.06, 0.25)])
+  ], sculpted);
 }
 
 // A flat fin in the body's middle plane, fanned from a root point out round its edge.
-function fan(root: number[], edge: number[][]) {
+function fan(root: number[], edge: number[][], detailed=false) {
+  if(detailed){
+    const outline=new THREE.SplineCurve(edge.map(([x,y])=>new THREE.Vector2(x,y)));
+    const membrane:number[]=[];
+    const point=(ray:number,t:number)=>{
+      const end=outline.getPoint(ray/60);
+      return [root[0]+(end.x-root[0])*t,root[1]+(end.y-root[1])*t,
+        .005*Math.sin(ray*Math.PI/3)*Math.sin(t*Math.PI)+.007*t*t];
+    };
+    for(let ray=0;ray<60;ray++){
+      for(let j=0;j<4;j++){
+        const a=point(ray,j/4),b=point(ray,(j+1)/4),c=point(ray+1,(j+1)/4);
+        membrane.push(...a,...b,...c);
+        if(j)membrane.push(...a,...c,...point(ray+1,j/4));
+      }
+    }
+    return membrane;
+  }
   const pts: number[] = [];
   for (let i = 0; i < edge.length - 1; i++) pts.push(root[0], root[1], 0, edge[i][0], edge[i][1], 0, edge[i + 1][0], edge[i + 1][1], 0);
   return pts;
@@ -412,9 +464,8 @@ function fan(root: number[], edge: number[][]) {
 // A fin in the body's middle plane along its back or belly, from x0 to x1: its base follows the body's outline (from
 // edge, a little inside it so no gap shows), and it stands tall(t) out from it, t running 0 to 1 along the base, its
 // tips swept back by sweep times their height.
-function median(edge: (x: number) => number, x0: number, x1: number, tall: (t: number) => number, sweep: number) {
+function median(edge: (x: number) => number, x0: number, x1: number, tall: (t: number) => number, sweep: number, steps=8) {
   const pts: number[] = [];
-  const steps = 8;
   const at = (k: number) => {
     const t = k / steps;
     const x = x0 + (x1 - x0) * t;
@@ -431,20 +482,48 @@ function median(edge: (x: number) => number, x0: number, x1: number, tall: (t: n
 }
 
 // A pair of fins on the flanks: the outline given in x and y, splayed out by spread at its tip and tipped down by droop.
-function side(root: number[], outline: number[][], spread: number, droop: number) {
+function side(root: number[], outline: number[][], spread: number, droop: number, rays = 0) {
   const pts: number[] = [];
   for (const s of [-1, 1]) {
     const at = (p: number[]) => {
       const far = Math.hypot(p[0] - root[0], p[1] - root[1]) / 0.1;
       return [p[0], p[1] - far * droop * 0.02, s * (0.025 + far * spread)];
     };
+    if (rays) {
+      // A bowed web with raised rays from the shoulder to the scalloped margin.
+      const edge = new THREE.SplineCurve(outline.slice(1).map(([x, y]) => new THREE.Vector2(x, y)));
+      const point = (ray: number, t: number) => {
+        const end = edge.getPoint(ray / rays);
+        const q = at([end.x, end.y]);
+        const rib = 0.003 * Math.cos(ray * Math.PI);
+        return [root[0] + (q[0] - root[0]) * t, root[1] + (q[1] - root[1] + rib) * t,
+          s * (0.025 + (0.015 + rib) * Math.sin(t * Math.PI)) + (q[2] - s * 0.025) * t];
+      };
+      for (let i = 0; i < rays; i++) {
+        for (let j = 0; j < 4; j++) {
+          const a = point(i, j / 4), c = point(i + 1, (j + 1) / 4);
+          pts.push(...a, ...point(i, (j + 1) / 4), ...c);
+          if (j) pts.push(...a, ...c, ...point(i + 1, j / 4));
+        }
+      }
+      continue;
+    }
     for (let i = 1; i < outline.length - 1; i++) pts.push(...at(outline[0]), ...at(outline[i]), ...at(outline[i + 1]));
   }
   return pts;
 }
 
+// Share the longitudinal seam for smooth normals. Close the open rings at
+// the snout and tail with fans, preserving the winding of the flank.
+function closeBody(trunk: THREE.BufferGeometry, along: number, round: number) {
+  const index = Array.from(trunk.getIndex()!.array, i => i % (round + 1) === round ? i - round : i);
+  const tail = along * (round + 1);
+  for (let i = 1; i < round - 1; i++) index.push(0, i, i + 1, tail, tail + i + 1, tail + i);
+  trunk.setIndex(index);
+}
+
 // Kept indexed, so each point of the body is posed once however many triangles share it.
-function withFins(trunk: THREE.BufferGeometry, fins: number[][]) {
+function withFins(trunk: THREE.BufferGeometry, fins: number[][], weld = false) {
   const body = new THREE.BufferGeometry();
   body.setAttribute("position", trunk.getAttribute("position"));
   body.setAttribute("normal", trunk.getAttribute("normal"));
@@ -454,10 +533,12 @@ function withFins(trunk: THREE.BufferGeometry, fins: number[][]) {
   for (const f of fins) {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(f, 3));
-    g.computeVertexNormals();
-    g.setAttribute("aFin", new THREE.Float32BufferAttribute(new Float32Array(f.length / 3).fill(1), 1));
-    g.setIndex(Array.from({ length: f.length / 3 }, (_, i) => i));
-    parts.push(g);
+    const fin = weld ? mergeVertices(g, 1e-7) : g;
+    const n = fin.getAttribute("position").count;
+    fin.computeVertexNormals();
+    fin.setAttribute("aFin", new THREE.Float32BufferAttribute(new Float32Array(n).fill(1), 1));
+    if (!weld) fin.setIndex(Array.from({ length: n }, (_, i) => i));
+    parts.push(fin);
   }
   return mergeGeometries(parts);
 }
@@ -493,6 +574,10 @@ type Fish = {
   curve: Float32Array;
 };
 
+// The basin has no kelp columns to steer around. Four solitary sharks cruise at
+// different depths, with two loose groups of large jacks crossing against them.
+const basinSchools: School[] = [{ kind: "farshark", count: 4 }, { kind: "farjack", count: 12 }];
+
 class Shoal {
   fish: Fish;
   time = 0;
@@ -501,7 +586,7 @@ class Shoal {
   visit: boolean;
   seen = 0;
   private random: () => number;
-  constructor(school: School, seed: number, visit = false) {
+  constructor(school: School, seed: number, visit = false, readonly basin = false) {
     this.visit = visit;
     const kind = KINDS[school.kind];
     const random = (this.random = lehmer(seed));
@@ -536,7 +621,43 @@ class Shoal {
       fish.beat[i] = random() * Math.PI * 2;
     }
     this.fish = fish;
-    for (let k = 0; k < WARM * 30; k++) this.step(1 / 30, []);
+    if (basin) {
+      for (let i = 0; i < n; i++) fish.size[i] = kind.shape === "shark" ? 3.6 + random() * 1.3 : 1.25 + random() * 0.7;
+      this.cruise(0);
+    } else {
+      for (let k = 0; k < WARM * 30; k++) this.step(1 / 30, []);
+    }
+  }
+
+  // Oval tracks parallel to the lip. Their inshore legs run broadside to
+  // the diver. Differentiate the track for continuous heading through turns.
+  private cruise(delta: number) {
+    const f = this.fish;
+    const shark = f.kind.shape === "shark";
+    for (let i = 0; i < f.count; i++) {
+      const j = i * 3;
+      const lane = shark ? i : Math.floor(i / 6);
+      const omega = shark ? 0.064 + lane * 0.004 : -0.097;
+      const a = this.time * omega + (shark ? lane * Math.PI / 2 : lane * Math.PI + (i % 6) * 0.18);
+      const span = shark ? 18 + lane : 15 + f.slot[j] * 0.28;
+      const radius = shark ? 7 : 6;
+      const along = (shark ? 55 + lane : 54 + f.slot[j + 2] * 0.24) - radius * Math.cos(a);
+      const across = span * Math.sin(a);
+      const rise = 1.6 * a + (shark ? i * 0.7 : lane);
+      const y = (shark ? -5.8 - 4.3 * lane : -8.7 - 7 * lane + (i % 2 ? 0.58 : -0.58) + f.slot[j + 1] * 0.14) + Math.sin(rise);
+      f.position[j] = shelfStart.x + along * shelfSin + across * shelfCos;
+      f.position[j + 1] = y;
+      f.position[j + 2] = shelfStart.z - along * shelfCos + across * shelfSin;
+      const forward = radius * Math.sin(a) * omega, lateral = span * Math.cos(a) * omega;
+      const vertical = 1.6 * Math.cos(rise) * omega;
+      const speed = Math.hypot(forward, lateral, vertical);
+      f.heading[j] = (forward * shelfSin + lateral * shelfCos) / speed;
+      f.heading[j + 1] = vertical / speed;
+      f.heading[j + 2] = (-forward * shelfCos + lateral * shelfSin) / speed;
+      f.curve[i] = omega ** 3 * span * radius * 0.4 / (speed * speed);
+      f.effort[i] = 0.35 + 0.28 * speed;
+      f.beat[i] += delta * Math.PI * 2 * (0.25 + speed / f.size[i]);
+    }
   }
 
   // Where the leader is: a slow loop through the forest, rising and falling.
@@ -569,9 +690,10 @@ class Shoal {
     );
   }
 
-  step(delta: number, stirs: Stir[]) {
+  step(delta: number, stirs: Stir[], diver?: THREE.Vector3) {
     if (!(delta > 1e-5)) return;
     this.time += delta;
+    if (this.basin) return this.cruise(delta);
     const f = this.fish;
     const k = f.kind;
     const lead = this.leader(this.time, leadAt);
@@ -619,6 +741,17 @@ class Shoal {
       let ax = (tx - px) * 0.9 + (wx - f.velocity[o]) * 1.6;
       let ay = (ty - py) * 0.9 + (wy - f.velocity[o + 1]) * 1.8;
       let az = (tz - pz) * 0.9 + (wz - f.velocity[o + 2]) * 1.6;
+      if (diver) {
+        toP.set(px-diver.x, py-diver.y, pz-diver.z);
+        const distance = toP.length();
+        const reach = 2.4 + Math.min(1, f.size[i]);
+        if (distance < reach) {
+          const escape = 18 * (1-distance/reach) ** 2 / Math.max(.01,distance);
+          ax += toP.x * escape;
+          ay += toP.y * escape * .65;
+          az += toP.z * escape;
+        }
+      }
       // Away from the pointer's line through the water, and from bursts.
       for (const st of stirs) {
         const fade = Math.exp(-st.age * 2);
@@ -677,9 +810,9 @@ class Shoal {
       f.velocity[o] = vx;
       f.velocity[o + 1] = vy;
       f.velocity[o + 2] = vz;
-      let nx = px + vx * delta;
+      const nx = px + vx * delta;
       let ny = py + vy * delta;
-      let nz = pz + vz * delta;
+      const nz = pz + vz * delta;
       ny = Math.min(SURFACE - 0.4, Math.max(floorAt(nx, nz) + 0.25, ny));
       f.position[o] = nx;
       f.position[o + 1] = ny;
@@ -715,35 +848,32 @@ class Shoal {
   }
 }
 
-export function Fishes({ schools, active, seed }: { schools: School[]; active: boolean; seed: number }) {
+export function Fishes({ schools, active, seed, avoidDiver=false }: { schools: School[]; active: boolean; seed: number; avoidDiver?:boolean }) {
   // Full detail for the big fish; the small and the far, a few pixels long, are drawn with fewer rings.
-  const shapes = useMemo(() => ({ fish: fishShape(), shark: sharkShape(), small: fishShape(22, 12), tiny: fishShape(14, 8), far: sharkShape(16, 8) }), []);
+  const shapes = useMemo(() => ({
+    fish: fishShape(30, 16, avoidDiver),
+    shark: sharkShape(34,16,avoidDiver),
+    small: fishShape(22, 12),
+    tiny: fishShape(14, 8, avoidDiver),
+    far: sharkShape(16, 8, avoidDiver),
+    closeShark: avoidDiver ? sharkShape(96, 48, true) : null,
+    closeFish: avoidDiver ? fishShape(72, 40, true) : null
+  }), [avoidDiver]);
   const built = useMemo(
     () =>
-      schools.map((school, n) => {
+      (avoidDiver ? schools.concat(basinSchools) : schools).map((school, n) => {
         // The first school of sardines comes by the eye's start.
-        const shoal = new Shoal(school, seed * 31 + n * 977 + 5, n === schools.findIndex((s) => s.kind === "sardine"));
+        const shoal = new Shoal(school, seed * 31 + n * 977 + 5, n === schools.findIndex((s) => s.kind === "sardine"), n >= schools.length);
         const kind = shoal.fish.kind;
         const far = !!kind.centre;
         const small = kind.size[1] < 0.45 || far;
         // The far ones, a few pixels long, coarse; small fish near enough to come by the eye, finer.
-        const shape = kind.shape === "shark" ? (far ? shapes.far : shapes.shark) : far ? shapes.tiny : small ? shapes.small : shapes.fish;
         const shark = kind.shape === "shark";
-        const geometry = new THREE.InstancedBufferGeometry();
-        for (const name of ["position", "normal", "aFin"]) geometry.setAttribute(name, shape.getAttribute(name));
-        geometry.setIndex(shape.getIndex());
-        // Rewritten whole every frame and sent once: left at the usual usage, as three's WebGPU backend sends an attribute
-        // marked dynamic again for every pass it is drawn in, whether or not it has changed since.
-        const at = new THREE.InstancedBufferAttribute(new Float32Array(school.count * 4), 4);
-        const facing = new THREE.InstancedBufferAttribute(new Float32Array(school.count * 4), 4);
-        const swim = new THREE.InstancedBufferAttribute(new Float32Array(school.count * 4), 4);
-        geometry.setAttribute("aAt", at);
-        geometry.setAttribute("aFacing", facing);
-        geometry.setAttribute("aSwim", swim);
-        geometry.instanceCount = school.count;
+        const shape = shark ? (far || avoidDiver ? shapes.far : shapes.shark)
+          : far || avoidDiver ? shapes.tiny : small ? shapes.small : shapes.fish;
         // Each fish's own seed (its fins' rhythm, its hue), kept with it when the fish in view are packed to the front.
         const seeds = new Float32Array(school.count);
-        for (let i = 0; i < school.count; i++) seeds[i] = facing.array[i * 4 + 3] = Math.random() * 100;
+        for (let i = 0; i < school.count; i++) seeds[i] = Math.random() * 100;
         // How far any point of a fish reaches from its middle, per metre of its length: the shape's own extent, made deep
         // as the kind is, its sides swung out by the tail's beat and its turns (posed(), below).
         let rx = 0;
@@ -837,46 +967,91 @@ export function Fishes({ schools, active, seed }: { schools: School[]; active: b
                 .mul(smoothstep(0.42, 0.36, local.x)) as any;
               return float(1).add(face.sub(edge.mul(0.22)).mul(close));
             })();
-        const skin = kind.tone(local.x, local.y, local.z, H.w.fract()).mul(scaled) as any;
+        let skin = kind.tone(local.x, local.y, local.z, H.w.fract()).mul(scaled) as any;
+        if (avoidDiver && shark) {
+          // Countershading wraps around the jaw and flanks; broken dorsal saddles and
+          // a curved mouth seam resolve as the animal passes within a few body lengths.
+          const range = positionWorld.sub(cameraPosition).length().div(A.w.max(0.001));
+          const close = smoothstep(2, 10, range).oneMinus();
+          const mottling = mx_noise_float(local.mul(vec3(20, 43, 25)).add(H.w));
+          const back = smoothstep(-0.032, 0.027, local.y.add(mottling.mul(0.008)));
+          const saddles = smoothstep(0.2, 0.85, cos(local.x.mul(40).add(mottling.mul(1.8)))).mul(back);
+          const mouthY = local.x.sub(0.403).pow2().mul(2.9).sub(0.018);
+          const mouth = smoothstep(0.0013, 0.0042, abs(local.y.sub(mouthY))).oneMinus()
+            .mul(smoothstep(0.357, 0.376, local.x)).mul(smoothstep(0.447, 0.478, local.x).oneMinus()).mul(side);
+          skin = mix(color("#c1c9be"), color("#546360"), back)
+            .mul(float(1).sub(saddles.mul(0.2)).add(mottling.mul(close).mul(0.08)))
+            .mul(float(1).sub(mouth.mul(close).mul(0.8)));
+        }
         // Fins paler and a little see-through at their edges.
         const body = mix(skin, skin.mul(0.8).add(0.04), finned.mul(0.6)) as any;
         const tone = mix(mix(body.mul((gill as any).mul(-0.35).add(1)), color("#d8d0b0").mul(skin.add(0.3)), ring.mul(0.6)), color("#050505"), pupil) as any;
-        material.colorNode = tone;
+        // Beyond a few body lengths the basin fish read primarily in silhouette.
+        // Keep the water extinction intact and let the skin resolve on approach.
+        const reflectance = shoal.basin
+          ? mix(float(1), float(0.09), smoothstep(5, 14, positionWorld.sub(cameraPosition).length()))
+          : float(1);
+        const albedo = shoal.basin ? tone.mul(reflectance) : tone;
+        material.colorNode = albedo;
         // Silver sides flash as a fish turns its flank to the light.
         const V = normalize(cameraPosition.sub(positionWorld)) as any;
         const flash = pow(max(normal.dot(normalize(V.add(sea.toSun))), 0), 12)
           .mul(kind.shine)
           .mul(sea.power)
           .mul(0.4) as any;
-        underSea(material, tone, { normal, caustics: false, through: tone.mul(finned).mul(0.08), extra: sea.sun.mul(flash).add(haze(normal).mul(kind.shine * 0.25)) });
-        const mesh = new THREE.Mesh(geometry, material);
-        mesh.frustumCulled = false;
-        return { shoal, mesh, geometry, at, facing, swim, seeds, reach };
+        const sheen = sea.sun.mul(flash).add(haze(normal).mul(kind.shine * 0.25));
+        underSea(material, albedo, { normal, caustics: false, through: albedo.mul(finned).mul(0.08), extra: shoal.basin ? sheen.mul(reflectance) : sheen });
+        const batch = (profile: THREE.BufferGeometry) => {
+          const geometry = new THREE.InstancedBufferGeometry();
+          for (const name of ["position", "normal", "aFin"]) geometry.setAttribute(name, profile.getAttribute(name));
+          geometry.setIndex(profile.getIndex());
+          const channel = (name: string) => {
+            const attr = new THREE.InstancedBufferAttribute(new Float32Array(school.count * 4), 4);
+            geometry.setAttribute(name, attr);
+            return attr;
+          };
+          const at = channel("aAt"), facing = channel("aFacing"), swim = channel("aSwim");
+          geometry.instanceCount = 1;
+          const mesh = new THREE.Mesh(geometry, material);
+          mesh.frustumCulled = false;
+          return { mesh, geometry, at, facing, swim, count: 0, warmed: false };
+        };
+        const closeProfile = shark ? shapes.closeShark : shapes.closeFish;
+        const batches = [batch(shape)];
+        if (closeProfile) batches.push(batch(shark ? shapes.shark : shapes.fish),batch(closeProfile));
+        return { shoal, material, batches, seeds, reach, close: new Uint8Array(school.count) };
       }),
-    [schools, shapes, seed]
+    [schools, shapes, seed, avoidDiver]
   );
-  useDispose(shapes.fish, shapes.shark, shapes.small, shapes.tiny, shapes.far, ...built.flatMap((b) => [b.mesh.geometry, b.mesh.material as THREE.Material]));
+  useDispose(...Object.values(shapes), ...built.flatMap((b) => [b.material, ...b.batches.map(batch => batch.geometry)]));
 
   // Stepped and sent once the eye is placed for the frame (see cull.ts): only the fish that may be in view are packed to
-  // the front of the buffers and drawn, as each costs its whole body's vertex work wherever it is. At least one is always
-  // drawn, so the pipeline stays built.
+  // the front of the buffers and drawn. Each dive LOD warms once, then skips empty draws and uploads.
   const camera = useThree((state) => state.camera);
   useFrame((_, raw) => {
     if (!active) return;
     const delta = Math.min(raw, 1 / 20);
     const live = scenePhase.current === "live";
     look(camera);
-    for (const { shoal, geometry, at, facing, swim, seeds, reach } of built) {
+    for (const { shoal, batches, close, seeds, reach } of built) {
       if (live) shoal.seen += delta;
-      shoal.step(delta, stirs);
+      shoal.step(delta, stirs, avoidDiver ? camera.position : undefined);
       const f = shoal.fish;
-      const a = at.array as Float32Array;
-      const h = facing.array as Float32Array;
-      const w = swim.array as Float32Array;
-      let n = 0;
+      for (const batch of batches) batch.count = 0;
       for (let i = 0; i < f.count; i++) {
-        if (!seen(f.position[i * 3], f.position[i * 3 + 1], f.position[i * 3 + 2], f.size[i] * reach)) continue;
-        const o = n * 4;
+        const x = f.position[i * 3], y = f.position[i * 3 + 1], z = f.position[i * 3 + 2];
+        if (!seen(x, y, z, f.size[i] * reach)) continue;
+        if (batches.length > 1) {
+          const size = shoal.basin ? Math.min(1, f.size[i]) : f.size[i];
+          const nearRange = Math.max(1.6, size * 11) * (close[i] === 2 ? 1.16 : 1);
+          const midRange = Math.max(4, size * 24) * (close[i] > 0 ? 1.16 : 1);
+          const dx = x - camera.position.x, dy = y - camera.position.y, dz = z - camera.position.z;
+          const squared=dx*dx+dy*dy+dz*dz;
+          close[i]=squared<nearRange*nearRange?2:squared<midRange*midRange?1:0;
+        }
+        const batch = batches[close[i]];
+        const a = batch.at.array, h = batch.facing.array, w = batch.swim.array;
+        const o = batch.count++ * 4;
         w[o] = f.beat[i];
         w[o + 1] = f.effort[i];
         w[o + 2] = f.curve[i];
@@ -888,22 +1063,26 @@ export function Fishes({ schools, active, seed }: { schools: School[]; active: b
         h[o + 1] = f.heading[i * 3 + 1];
         h[o + 2] = f.heading[i * 3 + 2];
         h[o + 3] = seeds[i];
-        n++;
       }
-      // None in view: the one still drawn, to keep its pipeline built, is shrunk to nothing, so no fish is left behind.
-      if (n === 0) a[3] = 0;
-      sendFirst(at, n);
-      sendFirst(facing, n);
-      sendFirst(swim, n);
-      geometry.instanceCount = Math.max(1, n);
+      for (const batch of batches) {
+        const { at, facing, swim, geometry, count, mesh } = batch;
+        if (avoidDiver) {
+          mesh.visible = count > 0 || !batch.warmed;
+          if (!mesh.visible) continue;
+          batch.warmed = true;
+        }
+        if (count === 0) at.array[3] = 0;
+        sendFirst(at, count);
+        sendFirst(facing, count);
+        sendFirst(swim, count);
+        geometry.instanceCount = Math.max(1, count);
+      }
     }
   }, CULL);
 
   return (
     <>
-      {built.map((b, i) => (
-        <primitive key={i} object={b.mesh} />
-      ))}
+      {built.flatMap((b) => b.batches.map(({ mesh }) => <primitive key={mesh.uuid} object={mesh} />))}
     </>
   );
 }

@@ -83,6 +83,10 @@ body {
   min-height: 36px;
 }
 
+.cv-loader-done .cv-bar {
+  display: none;
+}
+
 .cv-loader-word {
   margin: 6px 0 26px;
   font-family: var(--font-display), Arial, sans-serif;
@@ -353,6 +357,24 @@ body {
   left: max(20px, env(safe-area-inset-left));
   bottom: calc(max(16px, env(safe-area-inset-bottom)) + 58px);
   max-width: min(520px, calc(100vw - 40px));
+}
+
+.cv-root .cv-mission-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 0 12px;
+  border-color: #a1e2f06b;
+  background: #031820cf;
+  color: #dbfff8;
+  font-size: 13px;
+  font-weight: 600;
+  touch-action: manipulation;
+}
+
+.cv-root .cv-mission-link:hover {
+  background: #115057;
 }
 
 .cv-title-day {
@@ -1330,6 +1352,19 @@ a.cv-step:hover {
 
 /* Phones: the settings become a bottom sheet, and the ruler scrolls */
 
+@media (max-width: 390px) {
+  .cv-bar {
+    left: max(10px, env(safe-area-inset-left));
+    right: max(10px, env(safe-area-inset-right));
+    gap: 6px;
+  }
+
+  .cv-bar .cv-pill:not(.cv-share-pill) {
+    min-width: 0;
+    padding-inline: 8px;
+  }
+}
+
 @media (max-width: 360px) {
   .cv-bar-actions {
     gap: 6px;
@@ -1410,6 +1445,7 @@ a.cv-step:hover {
   }
 
   .cv-hud:has(.cv-panel-open) .cv-title {
+    visibility: hidden;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s ease;

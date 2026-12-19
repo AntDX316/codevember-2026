@@ -2,6 +2,7 @@
 // and slow plops. Each is a one-shot through the engine (so it waits for audio to wake, and respects mute).
 
 import { sound } from "../shared/engine/sound";
+import { hasOptionalMedia } from "../shared/engine/optionalMedia";
 
 // A noise buffer per context, made once.
 const noises = new WeakMap<BaseAudioContext, AudioBuffer>();
@@ -73,6 +74,7 @@ let recorded: boolean | undefined;
 export function preloadBite() {
   if (recorded !== undefined) return;
   recorded = false;
+  if (!hasOptionalMedia(BITE)) return;
   sound.preload(BITE);
   void fetch(BITE, { method: "HEAD" })
     .then((answer) => (recorded = answer.ok))

@@ -6,6 +6,7 @@ import { color, float, mix, mx_noise_float, normalView, normalize, positionLocal
 import * as THREE from "three/webgpu";
 import { useDispose } from "../shared/engine/dispose";
 import { lehmer } from "../shared/engine/random";
+import { CULL, look, seen, sendFirst } from "./cull";
 import { CLEARINGS, floorAt } from "./kelp";
 import { underSea } from "./shade";
 import { stirs } from "./stir";
@@ -78,7 +79,7 @@ function shaped(shape: (p: THREE.Vector3) => void, wide: number, high: number) {
 
 // The shell, one unit wide: an oval wider than long, domed above and flatter beneath, narrowing behind, its front edges
 // cut into nine teeth a side and a notch between the eyes.
-function shell() {
+function shell(wide: number, high: number) {
   return shaped(
     (v) => {
       const a = Math.atan2(v.z, Math.abs(v.x));
@@ -102,12 +103,29 @@ function shell() {
       }
       v.set(x, y, z);
     },
-    200,
-    90
+    wide,
+    high
   );
 }
 
-export function Crabs({ active }: { active: boolean }) {
+// Both pincers use one mould. Roll the upper one half a turn about the finger
+// axis so the scalloped cutting edges face each other.
+function finger() {
+  const g = new THREE.CylinderGeometry(0.04, 1, 1, 16, 24).translate(0, 0.5, 0);
+  const p = g.getAttribute("position");
+  for (let i = 0; i < p.count; i++) {
+    const t = p.getY(i);
+    const bow = Math.sin(Math.PI * t);
+    const tooth = Math.max(0, Math.sin(10 * Math.PI * t)) ** 2;
+    const z = p.getZ(i);
+    p.setXYZ(i, p.getX(i) * (1 + 0.32 * bow), t,
+      z * (1 + 0.55 * bow) - 0.72 * bow + Math.max(0, z) * tooth * 0.45);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+export function Crabs({ active, dive = false }: { active: boolean; dive?: boolean }) {
   const count = CLEARINGS.reduce((n, c) => n + c.crabs, 0);
   const parts = useMemo(() => {
     // Shell: brick red to red-brown above, mottled and finely granular; pale yellow beneath with red spots.
@@ -174,40 +192,39 @@ export function Crabs({ active }: { active: boolean }) {
     const shadowMaterial = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
     shadowMaterial.colorNode = color("#000000");
 
-    const tube = new THREE.CylinderGeometry(0.82, 1, 1, 10, 1).translate(0, 0.5, 0);
-    const cone = new THREE.ConeGeometry(1, 1, 8).translate(0, 0.5, 0);
-    const knob = new THREE.SphereGeometry(1, 10, 8);
-    const ball = new THREE.SphereGeometry(1, 16, 12);
-    const disc = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
-    const back = shell();
-    // Per crab: four bones a walking leg, two a claw arm, one an eyestalk.
-    const bones = new THREE.InstancedMesh(tube, limbMaterial, count * (8 * 4 + 2 * 2 + 2));
-    const knobs = new THREE.InstancedMesh(knob, limbMaterial, count * (8 * 5 + 2 * 3));
-    const tips = new THREE.InstancedMesh(cone, tipMaterial, count * (8 + 4));
-    const palms = new THREE.InstancedMesh(ball, palmMaterial, count * 2);
-    const eyes = new THREE.InstancedMesh(knob, eyeMaterial, count * 2);
-    const shells = new THREE.InstancedMesh(back, shellMaterial, count);
-    const shadows = new THREE.InstancedMesh(disc, shadowMaterial, count);
-    // Shadow treats the disc's own x and z as its round.
     shadowMaterial.opacityNode = smoothstep(1, 0.2, vec2(p.x, p.z).length()).mul(0.42) as any;
+    const geometries: THREE.BufferGeometry[] = [];
+    const meshes: THREE.InstancedMesh[] = [];
+    function batch(geometry: THREE.BufferGeometry, material: THREE.Material, perCrab = 1) {
+      if (!geometries.includes(geometry)) geometries.push(geometry);
+      const mesh = new THREE.InstancedMesh(geometry, material, count * perCrab);
+      mesh.frustumCulled = false;
+      mesh.count = 0;
+      meshes.push(mesh);
+      return mesh;
+    }
+    const shadows = batch(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), shadowMaterial);
     shadows.renderOrder = 1;
-    const meshes = [shadows, shells, bones, knobs, tips, palms, eyes];
-    // Rewritten whole every frame and sent once: left at the usual usage, as three's WebGPU backend sends an attribute
-    // marked dynamic again for every pass it is drawn in, whether or not it has changed since.
-    for (const m of meshes) m.frustumCulled = false;
+    function rig(wide: number, high: number, sides: number, close = false) {
+      const knob = new THREE.SphereGeometry(1, sides, Math.max(3, sides - 2));
+      const tube = new THREE.CylinderGeometry(0.82, 1, 1, sides, 1).translate(0, 0.5, 0);
+      const cone = new THREE.ConeGeometry(1, 1, Math.max(4, sides - 2)).translate(0, 0.5, 0);
+      return {
+        shells: batch(shell(wide, high), shellMaterial),
+        bones: batch(tube, limbMaterial, close ? 42 : 38),
+        knobs: batch(knob, limbMaterial, 46),
+        tips: batch(cone, tipMaterial, close ? 8 : 12),
+        fingers: close ? batch(finger(), tipMaterial, 4) : null,
+        palms: batch(new THREE.SphereGeometry(1, sides + 6, sides + 2), palmMaterial, 2),
+        eyes: batch(close ? new THREE.SphereGeometry(1, 24, 16) : knob, eyeMaterial, 2)
+      };
+    }
+    const rigs = dive ? [rig(20, 8, 5), rig(72, 28, 8), rig(256, 112, 14, true)] : [rig(200, 90, 10)];
     return {
-      meshes,
-      bones,
-      knobs,
-      tips,
-      palms,
-      eyes,
-      shells,
-      shadows,
-      geometries: [tube, cone, knob, ball, disc, back],
+      meshes, shadows, rigs, geometries, tiers: new Uint8Array(count),
       materials: [shellMaterial, limbMaterial, tipMaterial, palmMaterial, eyeMaterial, shadowMaterial]
     };
-  }, [count]);
+  }, [count, dive]);
   useDispose(...parts.geometries, ...parts.materials);
 
   const crabs = useMemo(() => {
@@ -253,28 +270,38 @@ export function Crabs({ active }: { active: boolean }) {
   // For testing in development: find them from the console.
   if (process.env.NODE_ENV !== "production") Object.assign(globalThis, { __crabs: crabs });
 
-  useFrame((_, raw) => {
+  useFrame(({ camera }, raw) => {
     if (!active) return;
     const delta = Math.min(raw, 1 / 20);
-    let b = 0;
-    let k = 0;
-    let t = 0;
-    let pl = 0;
-    let e = 0;
+    if (dive) look(camera);
+    for (const mesh of parts.meshes) mesh.count = 0;
     for (const crab of crabs) behave(crab, delta);
     keepApart(crabs);
     crabs.forEach((crab, c) => {
       const W = crab.width;
       // The body: over the ground, tipped to its slope, bobbing a little with each step.
       const pose = frame(crab);
-      parts.shells.setMatrixAt(c, m.compose(pose.centre, pose.q, s3.set(W, W, W)));
-      parts.shadows.setMatrixAt(c, m.compose(v1.set(crab.at.x, floorAt(crab.at.x, crab.at.z) + 0.004, crab.at.z), pose.q, s3.set(W * 0.75, 1, W * 0.6)));
+      if (dive) {
+        if (!seen(pose.centre.x, pose.centre.y, pose.centre.z, W * 1.6)) return;
+        // Hysteresis keeps a breathing camera from swapping rigs every few frames.
+        const d = pose.centre.distanceToSquared(camera.position) / (W * W);
+        const prev = parts.tiers[c];
+        parts.tiers[c] = d < (prev === 2 ? 49 : 36) ? 2 : d < (prev ? 400 : 324) ? 1 : 0;
+      }
+      const rig = parts.rigs[parts.tiers[c]];
+      rig.shells.setMatrixAt(rig.shells.count++, m.compose(pose.centre, pose.q, s3.set(W, W, W)));
+      parts.shadows.setMatrixAt(parts.shadows.count++, m.compose(v1.set(crab.at.x, floorAt(crab.at.x, crab.at.z) + 0.004, crab.at.z), pose.q, s3.set(W * 0.75, 1, W * 0.6)));
 
       const bone = (a: THREE.Vector3, z: THREE.Vector3, r: number, flat: number, knobbed: boolean) => {
-        parts.bones.setMatrixAt(b++, oriented(a, z, r, flat, pose.up));
-        if (knobbed) parts.knobs.setMatrixAt(k++, m.compose(a, q0, s3.setScalar(r * 0.72)));
+        rig.bones.setMatrixAt(rig.bones.count++, oriented(a, z, r, flat, pose.up));
+        if (knobbed) rig.knobs.setMatrixAt(rig.knobs.count++, m.compose(a, q0, s3.setScalar(r * 0.72)));
       };
-      const tip = (a: THREE.Vector3, z: THREE.Vector3, r: number) => parts.tips.setMatrixAt(t++, oriented(a, z, r, 0.8, pose.up));
+      const tip = (a: THREE.Vector3, z: THREE.Vector3, r: number, claw = 0) => {
+        const mesh = claw && rig.fingers ? rig.fingers : rig.tips;
+        const matrix = oriented(a, z, r, 0.8, pose.up);
+        if (claw < 0 && rig.fingers) matrix.scale(s3.set(-1, 1, -1));
+        mesh.setMatrixAt(mesh.count++, matrix);
+      };
 
       // Walking legs.
       for (const leg of crab.legs) {
@@ -287,7 +314,7 @@ export function Crabs({ active }: { active: boolean }) {
         bone(j[1], j[2], r * 1.2, 0.55, true);
         bone(j[2], j[3], r * 0.9, 0.75, true);
         bone(j[3], j[4], r * 0.8, 0.7, true);
-        parts.knobs.setMatrixAt(k++, m.compose(j[4], q0, s3.setScalar(r * 0.55)));
+        rig.knobs.setMatrixAt(rig.knobs.count++, m.compose(j[4], q0, s3.setScalar(r * 0.55)));
         tip(j[4], j[5], r * 0.62);
       }
 
@@ -305,7 +332,7 @@ export function Crabs({ active }: { active: boolean }) {
         const c3 = local(pose, s * 0.08 * W, (0.02 - 0.2 * lift) * W, (0.58 + 0.12 * lift) * W, arm3);
         bone(c0, c1, W * 0.07, 0.7, true);
         bone(c1, c2, W * 0.075, 0.75, true);
-        parts.knobs.setMatrixAt(k++, m.compose(c2, q0, s3.setScalar(W * 0.05)));
+        rig.knobs.setMatrixAt(rig.knobs.count++, m.compose(c2, q0, s3.setScalar(W * 0.05)));
         // The palm: swollen, longer than it is tall and taller than it is thick, held upright across the front.
         d1.subVectors(c3, c2);
         const palmLength = d1.length();
@@ -314,7 +341,7 @@ export function Crabs({ active }: { active: boolean }) {
         oz.crossVectors(ox, d1).normalize();
         orient.makeBasis(ox.multiplyScalar(W * 0.065), oy.copy(d1).multiplyScalar(palmLength * 0.62), oz.multiplyScalar(W * 0.1));
         orient.setPosition(v5.lerpVectors(c2, c3, 0.5));
-        parts.palms.setMatrixAt(pl++, orient);
+        rig.palms.setMatrixAt(rig.palms.count++, orient);
         // Fingers: on toward the middle and a little forward, the moving one opening upward.
         d2.copy(d1).addScaledVector(pose.forward, 0.35).normalize();
         const fingerLength = W * 0.2;
@@ -327,7 +354,7 @@ export function Crabs({ active }: { active: boolean }) {
             .copy(c3)
             .addScaledVector(d2, fingerLength)
             .addScaledVector(pose.up, -W * 0.05),
-          W * 0.034
+          W * 0.034, 1
         );
         tip(
           v5
@@ -338,7 +365,7 @@ export function Crabs({ active }: { active: boolean }) {
             .copy(c3)
             .addScaledVector(d2, fingerLength * 0.95)
             .addScaledVector(pose.up, W * (-0.005 + open * 0.12)),
-          W * 0.03
+          W * 0.03, -1
         );
       }
 
@@ -348,11 +375,23 @@ export function Crabs({ active }: { active: boolean }) {
         const base = local(pose, side * 0.07 * W, 0.08 * W, 0.28 * W, arm0);
         const top = local(pose, side * (0.1 * W + twitch), 0.15 * W, 0.31 * W, v2);
         bone(base, top, W * 0.018, 1, false);
-        parts.eyes.setMatrixAt(e++, m.compose(top, q0, s3.setScalar(W * 0.02)));
+        rig.eyes.setMatrixAt(rig.eyes.count++, m.compose(top, q0, s3.setScalar(W * 0.02)));
+        if (rig.fingers) {
+          // Jointed feelers sweep independently in front of the eyes.
+          const sweep = Math.sin(crab.phase * 5 + side) * 0.05;
+          const root = local(pose, side * 0.035 * W, 0.035 * W, 0.29 * W, v1);
+          const knee = local(pose, side * 0.055 * W, 0.075 * W, 0.37 * W, v2);
+          const end = local(pose, side * (0.15 + sweep) * W, (0.12 - sweep) * W, 0.51 * W, v3);
+          bone(root, knee, W * 0.012, 1, false);
+          bone(knee, end, W * 0.005, 1, false);
+        }
       }
     });
-    for (const mesh of parts.meshes) mesh.instanceMatrix.needsUpdate = true;
-  });
+    for (const mesh of parts.meshes) {
+      mesh.visible = mesh.count > 0;
+      if (mesh.visible) sendFirst(mesh.instanceMatrix, mesh.count);
+    }
+  }, CULL);
 
   return (
     <>
@@ -369,7 +408,6 @@ const s3 = new THREE.Vector3();
 const v1 = new THREE.Vector3();
 const v2 = new THREE.Vector3();
 const v3 = new THREE.Vector3();
-const v4 = new THREE.Vector3();
 const v5 = new THREE.Vector3();
 const v6 = new THREE.Vector3();
 // The points along a claw's arm and an eye's stalk, each its own, so a frame of crabs makes no garbage.

@@ -6,6 +6,10 @@
 
 A kelp forest under a moving surface: giant kelp to the top, sugar kelp on the rocks, sargassum adrift overhead, and fish from sardines to sharks. Sweep through it and the water moves.
 
+## Mission: Undertow
+
+[Explore the mission source and controls](mission-undertow/README.md). Follow Echo 02 from the moonlit kelp canopy to a laboratory below the shelf. [Open the local dive](http://localhost:3000/17-kelp/mission-undertow/).
+
 ## How to play
 
 Sweep the pointer through the kelp to stir the water. Tap to send a surge. Press and hold on a kelp to pull it about, and turn the dial to move the sun.

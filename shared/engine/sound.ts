@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { hasOptionalMedia } from "./optionalMedia";
 
 // Every sound effect in Codevember is synthesised here. The only audio files are each day's background music, which
 // streams, and does not start downloading until sound does. The tracks are paid for and are not in the open-source repo,
@@ -313,6 +314,7 @@ class SoundEngine {
   // the file is missing or audio has not been woken yet.
   private samples = new Map<string, Promise<AudioBuffer | null>>();
   private decode(url: string) {
+    if (!hasOptionalMedia(url)) return Promise.resolve(null);
     let pending = this.samples.get(url);
     if (!pending) {
       pending = fetch(url)
@@ -372,7 +374,9 @@ class SoundEngine {
   // Asks for a day's track, and returns what stops it again.
   music(url: string | string[], level: number) {
     this.musicFading = false;
-    const wanted = { urls: typeof url === "string" ? [url] : url, at: 0, level };
+    const urls = (typeof url === "string" ? [url] : url).filter(hasOptionalMedia);
+    if (!urls.length) return () => {};
+    const wanted = { urls, at: 0, level };
     this.wantedMusic = wanted;
     this.startMusic();
     return () => {
@@ -1132,7 +1136,6 @@ export function useBed(kind: BedKind, level: number) {
 // Several tracks are played in turn, round and round.
 export function useMusic(url: string | string[], level: number) {
   const key = typeof url === "string" ? url : url.join("\n");
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => sound.music(key.split("\n"), level), [key, level]);
 }
 

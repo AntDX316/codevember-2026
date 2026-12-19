@@ -1,4 +1,5 @@
 import { sound } from "../../shared/engine/sound";
+import { hasOptionalMedia } from "../../shared/engine/optionalMedia";
 
 // The globe's voice, built on the shared engine's context and ending in its master. Near silent left alone: a faint fizz
 // of the gas and a stray crackle now and then. Under each hand, the buzz of the high-voltage drive coming through the
@@ -40,6 +41,7 @@ const SAMPLE_URL = "/assets/21-bolt/touch-buzz.mp3";
 // The recorded buzz, decoded and looped, once per page; null if it is not there.
 let sample: Promise<{ buffer: AudioBuffer; trim: number } | null> | null = null;
 export function loadBuzz() {
+  if (!hasOptionalMedia(SAMPLE_URL)) return Promise.resolve(null);
   if (sample) return sample;
   sample = fetch(SAMPLE_URL)
     .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(new Error("missing"))))

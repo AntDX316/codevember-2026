@@ -1,5 +1,5 @@
 import * as THREE from "three/webgpu";
-import { Fn, abs, atan, cameraPosition, cos, exp, float, length, max, mix, mx_noise_float, normalize, pow, sin, smoothstep, uniform, uniformArray, vec2, vec3 } from "three/tsl";
+import { Fn, abs, cameraPosition, cos, exp, float, length, max, mix, mx_noise_float, normalize, pow, sin, smoothstep, uniform, uniformArray, vec2, vec3 } from "three/tsl";
 import type { Look } from "./versions";
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- TSL's node types do not model every operator. */
@@ -15,10 +15,12 @@ export const sea = {
   deep: uniform(new THREE.Color()),
   sun: uniform(new THREE.Color()),
   power: uniform(1),
+  moonlight: uniform(0),
   // Toward the sun as it is seen under water, bent down toward straight up by the surface, and as it is above it.
   toSun: uniform(new THREE.Vector3(0, 1, 0)),
   toSunAir: uniform(new THREE.Vector3(0, 1, 0)),
   murk: uniform(0.05),
+  shelfDive: uniform(0),
   absorb: uniform(new THREE.Vector3(2, 1, 1)),
   caustics: uniform(1),
   cell: uniform(1.6),
@@ -26,6 +28,7 @@ export const sea = {
   shafts: uniform(1),
   glow: uniform(0),
   clock: uniform(0),
+  roverSpots: [uniform(new THREE.Vector2()),uniform(new THREE.Vector2())],
   // The swell for things swaying on the floor: its height, and its phase over the floor's middle.
   swell: uniform(0.5),
   surge: uniform(0),
@@ -83,6 +86,7 @@ const wanted = {
   deep: new THREE.Color(),
   sun: new THREE.Color(),
   power: 1,
+  moonlight: 0,
   toSun: new THREE.Vector3(),
   toSunAir: new THREE.Vector3(),
   murk: 0.05,
@@ -103,6 +107,7 @@ export function aim(look: Look, now: boolean) {
   wanted.deep.set(look.deep);
   wanted.sun.set(look.sun);
   wanted.power = look.power;
+  wanted.moonlight = look.moonlight ?? 0;
   aimSun(look.bearing, look.seen ?? 34);
   wanted.murk = look.murk;
   wanted.absorb.set(...look.absorb);
@@ -129,6 +134,7 @@ export function ease(k: number) {
   sea.shallow.value.lerp(wanted.shallow, k);
   sea.deep.value.lerp(wanted.deep, k);
   sea.sun.value.lerp(wanted.sun, k);
+  sea.moonlight.value += (wanted.moonlight - sea.moonlight.value) * k;
   sea.power.value += (wanted.power - sea.power.value) * k;
   sea.toSun.value.lerp(wanted.toSun, k).normalize();
   sea.toSunAir.value.lerp(wanted.toSunAir, k).normalize();
@@ -166,6 +172,9 @@ export function flow(x: number, y: number, z: number, t: number, out: Float32Arr
   out[at + 2] = motion.flowZ + SWELL.y * along + eddy * Math.cos(0.53 * x + 0.7 * y - t * 0.66) * Math.sin(0.41 * z + t * 0.38);
 }
 
+// Ordinary Kelp looks use a shallow seabed. Undertow opens the water column below it.
+export const abyss = (y: any): any => smoothstep(1, 34, y.negate()).mul(sea.shelfDive);
+
 // Dave Hoskins' tileable water caustic (MIT, from Shadertoy MdlXz8), unrolled: bright threads where the light gathers.
 export function threads(uv: any, t: any): any {
   const TAU = 6.28318530718;
@@ -200,7 +209,7 @@ export const caustics = Fn(([P, N]: [any, any]) => {
   const patch = mx_noise_float(vec3(q.x.mul(0.07), sea.clock.mul(0.05), q.y.mul(0.07))).mul(0.45).add(0.75) as any;
   const formed = smoothstep(0.2, 2.5, below).mul(1.8) as any;
   const facing = smoothstep(-0.1, 0.6, (N as any).dot(s)) as any;
-  return vec3(r, r.add(b).mul(0.5), b).mul(formed.mul(facing).mul(patch).mul(sea.caustics).mul(sea.power)).mul(sea.sun);
+  return vec3(r, r.add(b).mul(0.5), b).mul(formed.mul(facing).mul(patch).mul(abyss(P.y).mul(-0.98).add(1)).mul(sea.caustics).mul(sea.power)).mul(sea.sun);
 });
 
 // The water itself in a direction: bright toward the surface, deep below, and the glow of the sun.
@@ -216,32 +225,33 @@ export const environment = Fn(([direction]: [any]) => {
   rgb = rgb.add(sea.shallow.mul(smoothstep(0.6, 0.8, up).mul(0.9)));
   rgb = rgb.mul(sunward(d));
   const toward = max(d.dot(sea.toSun), 0) as any;
-  rgb = rgb.add(sea.sun.mul(pow(toward, 5).mul(0.22).add(pow(toward, 48).mul(0.7)).mul(sea.power).mul(0.35)));
-  return rgb;
+  rgb = rgb.add(sea.sun.mul(pow(toward, 5).mul(0.22).add(pow(toward, 48).mul(0.7)).mul(sea.power).mul(sea.moonlight.mul(-.19).add(.35))));
+  // Looking down from the rim samples water well below the eye; looking back up from
+  // the basin still catches the surface glow through the last few metres of local water.
+  const sampledY = cameraPosition.y.add(d.y.mul(44).min(8));
+  const basin = vec3(0.0012, 0.0045, 0.012).add(rgb.mul(vec3(0.014, 0.038, 0.088)));
+  return mix(rgb, basin, abyss(sampledY));
 });
 
-// The water in a direction without the far stalks, for the haze over near things, where they would never show.
-export const haze = Fn(([direction]: [any]) => {
-  const d = normalize(direction) as any;
-  const up = d.y as any;
-  let rgb: any = mix(sea.deep, sea.shallow, smoothstep(-0.55, 0.9, up));
-  rgb = rgb.add(sea.shallow.mul(smoothstep(0.6, 0.8, up).mul(0.9))).mul(sunward(d));
-  const toward = max(d.dot(sea.toSun), 0) as any;
-  return rgb.add(sea.sun.mul(pow(toward, 5).mul(0.22).add(pow(toward, 48).mul(0.7)).mul(sea.power).mul(0.35)));
-});
+export const haze = environment;
 
 // How much light is left after a path through the water, colour by colour.
 export const through = (distance: any): any => exp(sea.absorb.mul(sea.murk).mul(distance).negate());
 
-// What anything under water looks like from the eye: its own colour dimmed by the water the light came down through,
-// then by the water between it and the eye, giving way to the colour of the water behind it.
+// Path extinction eases into the clearer blue water below the shelf. Artificial lamps lose
+// light only on the return path; their source does not depend on light from the surface.
+export const submergedEmitter = Fn(([rgb, P]: [any, any]) => {
+  const toP = (P as any).sub(cameraPosition);
+  const d = length(toP);
+  const deepPath = abyss(P.y.min(cameraPosition.y));
+  const extinction = mix(sea.absorb.mul(sea.murk).mul(1.6), vec3(0.09, 0.063, 0.055), deepPath);
+  const kept = exp(extinction.mul(d).negate());
+  return mix(haze(toP), rgb, kept);
+});
+
 export const underwater = Fn(([rgb, P]: [any, any]) => {
-  const toP = (P as any).sub(cameraPosition) as any;
-  const d = length(toP) as any;
-  const down = through(max(float(SURFACE).sub(P.y), 0).mul(0.55)) as any;
-  // Thicker along the eye's line than the light's way down, so what stands a little off sinks into the water.
-  const kept = through(d.mul(1.6)) as any;
-  return (rgb as any).mul(down).mul(kept).add(haze(toP).mul(vec3(1, 1, 1).sub(kept)));
+  const down = through(max(float(SURFACE).sub(P.y), 0).mul(0.55));
+  return submergedEmitter(rgb.mul(down), P);
 });
 
 // A glow where the water was recently stirred, for plankton.

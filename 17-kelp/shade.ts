@@ -1,5 +1,5 @@
 import * as THREE from "three/webgpu";
-import { cameraPosition, max, normalWorld, normalize, output, positionWorld, pow, varying, vec3, vec4 } from "three/tsl";
+import { abs, cameraPosition, max, mix, normalWorld, normalize, output, positionWorld, pow, varying, vec3, vec4 } from "three/tsl";
 import { caustics, sea, underwater } from "./water";
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- TSL's node types do not model every operator. */
@@ -15,7 +15,14 @@ export function underSea(material: THREE.MeshStandardNodeMaterial, albedo: any, 
     // Thin things glow when the eye looks up through them toward the sun.
     const V = normalize(cameraPosition.sub(positionWorld)) as any;
     const into = pow(max(V.negate().dot(sea.toSun), 0), 2.5) as any;
-    glow = glow.add((options.through as any).mul(sea.sun).mul(sea.power).mul(into.mul(0.85).add(0.06)));
+    // A folded blade passes more light where its broad face intercepts
+    // the incoming rays. Keep a soft scattered component around the rim.
+    const incidence = abs(N.dot(sea.toSun)).min(1);
+    const rim = abs(N.dot(V)).min(1).oneMinus();
+    const wrap = incidence.mul(.64).add(.53).add(rim.mul(rim).mul(.23));
+    const transmission = mix(1, wrap, sea.shelfDive);
+    glow = glow.add((options.through as any).mul(sea.sun).mul(sea.power)
+      .mul(into.mul(.85).add(.06)).mul(transmission));
   }
   if (options.extra) glow = glow.add(options.extra);
   material.emissiveNode = glow;

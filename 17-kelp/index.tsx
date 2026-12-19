@@ -18,7 +18,7 @@ import { Atmosphere } from "./atmosphere";
 import { Backdrop, Light, Snow } from "./sea";
 import { SunDial } from "./sundial";
 import { ageStirs, stir } from "./stir";
-import { LOOKS } from "./versions";
+import { LOOKS, MOONLIT_FOREST } from "./versions";
 import { holding, voice } from "./voices";
 import { SURFACE, advance, aim, ease, motion, sea } from "./water";
 
@@ -39,7 +39,6 @@ const RANK: Record<QualityTier, number> = { low: 0, medium: 1, high: 2 };
 const stirring = { amount: 0, bursts: 0, earned: false };
 
 function Scene() {
-  const look = LOOKS.forest;
   const current = useSetting<number>("current");
   motion.strength = current;
   useMusic("/codevember/music/retro-underwater-game-ambience.mp3", 0.4);
@@ -50,17 +49,6 @@ function Scene() {
     lastCurrent.current = current;
     voice.current(current);
   }, [current]);
-  const { tier } = useQuality();
-  // How much there is (specks, weed, stones, kelp, the surface's mesh) follows the tier while the loader judges it, and
-  // once the forest is shown only ever up (a higher tier is picked by hand): Auto stepping down later changes only the
-  // passes, and never rebuilds the forest in view (a stall, and every plant's sway starting over). The warm-up's own
-  // steps down all come before the scene goes live, so the first picture is as it was.
-  const countedTier = useRef<QualityTier>(tier);
-  if (scenePhase.current !== "live" || RANK[tier] > RANK[countedTier.current]) countedTier.current = tier;
-  const counted = countedTier.current;
-  const fine = counted === "low" ? 0.5 : counted === "medium" ? 0.75 : 1;
-  // Assets are loaded by the tier the visit starts on, so a later step down never reloads and remounts a scene.
-  const startFine = useRef(fine).current;
   const camera = useThree((state) => state.camera) as THREE.PerspectiveCamera;
   const dom = useThree((state) => state.gl.domElement) as HTMLCanvasElement;
   const scene = useThree((state) => state.scene);
@@ -68,13 +56,6 @@ function Scene() {
 
   // Head Tracking: the screen as a window into the water (desktop only); the preview stands above the sun dial.
   useHeadTracking({ near: 2, far: 8, floor: 0.35, ceiling: SURFACE - 0.4, above: ".cv-kelp-sun" });
-
-  useLook(useMemo(() => ({ ...LOOK, exposure: look.exposure, bloom: look.bloom }), [look]));
-  const first = useRef(true);
-  useEffect(() => {
-    aim(look, first.current);
-    first.current = false;
-  }, [look]);
 
   // For testing in development: put the eye somewhere from the console.
   useEffect(() => {
@@ -166,16 +147,7 @@ function Scene() {
 
   const scratch = useMemo(() => new THREE.Vector3(), []);
   const screenAt = useMemo(() => new THREE.Vector2(), []);
-  // Smoothed frame time, so one slow frame does not jerk everything forward.
-  const steady = useRef(1 / 60);
   useFrame((_, raw) => {
-    steady.current += (Math.min(raw, 1 / 15) - steady.current) * 0.2;
-    const delta = steady.current;
-    sea.clock.value += delta;
-    advance(delta);
-    ease(1 - Math.exp(-delta * 2));
-    ageStirs(delta);
-
     // A sweep of the pointer, as a line moving sideways through the water.
     const p = pointer.current;
     if (p.inside) {
@@ -198,7 +170,7 @@ function Scene() {
       p.fresh = false;
     } else was.current = null;
     // The plankton's glow fades.
-    for (const slot of sea.stirs.array as THREE.Vector4[]) slot.w *= Math.exp(-delta * 1.2);
+    for (const slot of sea.stirs.array as THREE.Vector4[]) slot.w *= Math.exp(-Math.min(raw, 1 / 15) * 1.2);
 
     // Under the surface and above the floor.
     camera.position.y = THREE.MathUtils.clamp(camera.position.y, 0.5, SURFACE - 0.5);
@@ -208,6 +180,40 @@ function Scene() {
     focusBlur.value = 1.5 * THREE.MathUtils.clamp(4 / focus, 0.5, 1.2);
   });
 
+  return <KelpHabitat />;
+}
+
+export function KelpHabitat({endless=false,night=false}:{endless?:boolean;night?:boolean} = {}) {
+  const look = night ? MOONLIT_FOREST : LOOKS.forest;
+  const { tier } = useQuality();
+  // How much there is (specks, weed, stones, kelp, the surface's mesh) follows the tier while the loader judges it, and
+  // once the forest is shown only ever up (a higher tier is picked by hand): Auto stepping down later changes only the
+  // passes, and never rebuilds the forest in view (a stall, and every plant's sway starting over). The warm-up's own
+  // steps down all come before the scene goes live, so the first picture is as it was.
+  const countedTier = useRef<QualityTier>(tier);
+  if (scenePhase.current !== "live" || RANK[tier] > RANK[countedTier.current]) countedTier.current = tier;
+  const counted = countedTier.current;
+  const fine = counted === "low" ? 0.5 : counted === "medium" ? 0.75 : 1;
+  // Assets are loaded by the tier the visit starts on, so a later step down never reloads and remounts a scene.
+  const startFine = useRef(fine).current;
+  useLook(useMemo(() => ({ ...LOOK, exposure: look.exposure, bloom: look.bloom }), [look]));
+  const first = useRef(true);
+  useEffect(() => {
+    aim(look, first.current);
+    first.current = false;
+  }, [look]);
+
+  // Smoothed frame time, so one slow frame does not jerk everything forward.
+  const steady = useRef(1 / 60);
+  useFrame((_, raw) => {
+    steady.current += (Math.min(raw, 1 / 15) - steady.current) * 0.2;
+    const delta = steady.current;
+    sea.clock.value += delta;
+    advance(delta);
+    ease(1 - Math.exp(-delta * 2));
+    ageStirs(delta);
+
+  });
   return (
     <>
       <Backdrop />
@@ -217,7 +223,7 @@ function Scene() {
       <Atmosphere motes={counted === "low" ? 500 : counted === "medium" ? 900 : 1500} />
       <Atmosphere rising motes={counted === "low" ? 2400 : counted === "medium" ? 4800 : 8000} />
       <Atmosphere rising far motes={counted === "low" ? 6000 : counted === "medium" ? 12000 : 20000} />
-      <ForestScene active fine={fine} startFine={startFine} />
+      <ForestScene active fine={fine} startFine={startFine} endless={endless}/>
     </>
   );
 }

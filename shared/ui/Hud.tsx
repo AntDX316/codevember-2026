@@ -10,6 +10,7 @@ import type { SettingsStore } from "../engine/settings";
 import type { ColourSetting, OverviewSection, QualityTier, Setting } from "../engine/types";
 import { resetPrompt, usePromptDone } from "../engine/prompt";
 import { GithubIcon, REPO } from "./github";
+import { FullPageLink } from "./FullPageLink";
 import { FollowCard } from "./Follow";
 import { ShareButton } from "./Share";
 import { LINKEDIN_URL, LinkedInIcon, X_URL, XIcon } from "./social";
@@ -78,6 +79,9 @@ function ColourControl({ name, setting, store, value }: { name: string; setting:
         role="slider"
         tabIndex={0}
         aria-label={setting.label}
+        aria-valuemin={0}
+        aria-valuemax={360}
+        aria-valuenow={Math.round(h)}
         aria-valuetext={value}
         onPointerDown={(event) => {
           event.currentTarget.setPointerCapture(event.pointerId);
@@ -546,8 +550,13 @@ export function Hud({ day, hint, hintControls, prompt, notes, overview, Overlay,
     setIsTouch(window.matchMedia("(pointer: coarse)").matches);
     // Roomy screens open with the settings showing, so people find them.
     setPanelOpen(window.innerWidth >= 1100);
-    const dismiss = () => setTouched(true);
-    window.addEventListener("pointerdown", dismiss, { once: true, capture: true });
+    const dismiss = (event: PointerEvent) => {
+      // Keep the title still until the link receives its click.
+      if (event.target instanceof Element && event.target.closest(".cv-mission-link")) return;
+      setTouched(true);
+      window.removeEventListener("pointerdown", dismiss, { capture: true });
+    };
+    window.addEventListener("pointerdown", dismiss, { capture: true });
     return () => window.removeEventListener("pointerdown", dismiss, { capture: true });
   }, []);
 
@@ -617,6 +626,11 @@ export function Hud({ day, hint, hintControls, prompt, notes, overview, Overlay,
 
       <div className="cv-title" key={day.day}>
         <motion.div variants={inTurn(0.09, 0.12)} initial="hidden" animate="show">
+          {day.day === 17 && (
+            <FullPageLink className="cv-pill cv-mission-link" href="/17-kelp/mission-undertow/">
+              Mission: Undertow <span aria-hidden="true">↗</span>
+            </FullPageLink>
+          )}
           <motion.p className="cv-title-day" variants={rise}>
             Day {pad(day.day)}
           </motion.p>

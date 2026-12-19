@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three/webgpu";
 import {
   Fn,
+  If,
   attribute,
   cameraFar,
   cameraNear,
@@ -15,6 +16,7 @@ import {
   dot,
   exp,
   float,
+  fwidth,
   length,
   max,
   mix,
@@ -38,7 +40,7 @@ import {
 import { useDispose } from "../shared/engine/dispose";
 import { lehmer } from "../shared/engine/random";
 import { OVERLAY_LAYER, overlayLink } from "../shared/engine/Post";
-import { SURFACE, SWELL, environment, haze, sea, stirred, threads, through } from "./water";
+import { SURFACE, SWELL, abyss, environment, haze, sea, stirred, threads, through } from "./water";
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- TSL's node types do not model every operator. */
 
@@ -74,7 +76,18 @@ const CHOP: [number, number, number, number, number][] = [
   [0.35, 0.94, 33, 7.8, 0.0011]
 ];
 const WAVE_SCALE = 2;
-const waves = (xz: any, fine: any) => {
+// Hull buoyancy samples the same long waves that displace the surface mesh.
+export function hullWaterHeight(x:number,z:number){
+  const swell=sea.swell.value;
+  let height=Math.cos((x*SWELL.x+z*SWELL.y)*sea.waveK.value-sea.surge.value)*swell*.12;
+  for(let i=0;i<3;i++){
+    const [dx,dz,k,w,a]=CHOP[i];
+    const phase=(x*dx+z*dz)/Math.hypot(dx,dz)*k/WAVE_SCALE-sea.clock.value*w/Math.sqrt(WAVE_SCALE)+i*1.7;
+    height+=Math.sin(phase)*(swell*.5+.6)*a*WAVE_SCALE;
+  }
+  return height;
+}
+const waves = (xz: any, fine: any, moonDetail?: any) => {
   const t = sea.clock as any;
   const phase = xz.x.mul(SWELL.x).add(xz.y.mul(SWELL.y)).mul(sea.waveK).sub(sea.surge) as any;
   const tall = sea.swell.mul(0.12) as any;
@@ -91,8 +104,13 @@ const waves = (xz: any, fine: any) => {
       .mul(k)
       .sub(t.mul(w))
       .add(i * 1.7) as any;
-    // The finer, the more it fades with distance.
-    const keep = i < 3 ? float(1) : fine;
+    // At grazing angles only retire a ripple once its phase spans too
+    // much of a pixel. The vertex path never evaluates derivatives.
+    let keep = i < 3 ? float(1) : fine;
+    if (moonDetail && i >= 3) {
+      const resolved = smoothstep(.65, 2.6, fwidth(p)).oneMinus();
+      keep = mix(fine, resolved, moonDetail);
+    }
     const amp = sea.swell.mul(0.5).add(0.6).mul(a).mul(keep) as any;
     h = h.add(sin(p).mul(amp));
     g = g.add(d.mul(cos(p).mul(amp).mul(k)));
@@ -102,7 +120,87 @@ const waves = (xz: any, fine: any) => {
 
 // The underside of the surface: the sky shows through a bright window overhead, the sun glittering in it, and
 // everywhere else the surface is a mirror of the dark water below, the line between them broken by the waves.
-export function Surface({ fine }: { fine: number }) {
+export const boatWakes = [0,1].map(()=>({
+  course:uniform(new THREE.Vector4(0,0,1,0)), strength:uniform(0)
+}));
+
+// The vertex path needs displacement only. Keep all foam and normal detail out of
+// that shader, and skip both paths entirely once the convoy leaves the dive site.
+function boatWakeAt(point:any,vertex=false){
+  return Fn(()=>{
+    const result=vec4(0,0,0,0).toVar();
+    for(const [index,{course,strength}] of boatWakes.entries()){
+      If(strength.greaterThan(0),()=>{
+        const scale=index===0?1:.86;
+        const forward=course.zw,side=vec2(forward.y.negate(),forward.x);
+        const delta=point.sub(course.xy).div(scale);
+        const aft=delta.dot(forward).negate(), across=delta.dot(side);
+        const distance=across.abs();
+        If(aft.greaterThan(-3).and(aft.lessThan(42))
+          .and(distance.lessThan(aft.max(0).mul(.5).add(3))),()=>{
+          const trail=smoothstep(-3,-.8,aft).mul(float(1).sub(smoothstep(14,42,aft))).mul(strength);
+          const width=aft.max(0).mul(.085).add(.69);
+          const ridge=distance.sub(aft.mul(.34)).sub(.98);
+          const taper=ridge.div(width);
+          const packet=taper.mul(taper).negate().exp().mul(trail);
+          const frequency=float(6.4).div(aft.max(0).mul(.039).add(1));
+          const phase=ridge.mul(frequency);
+          const amplitude=packet.mul(.12);
+          const stern=aft.sub(2.85);
+          const trailWidth=stern.max(0).mul(.12).add(.35);
+          const lateral=across.div(trailWidth);
+          const wash=lateral.mul(lateral).negate().exp().mul(smoothstep(0,1,stern))
+            .mul(float(1).sub(smoothstep(7,35,stern))).mul(strength);
+          const wave=stern.mul(2.7).add(lateral.mul(lateral).mul(.8)).sub(sea.clock.mul(1.6));
+          if(vertex){
+            result.x.addAssign(amplitude.mul(phase.sin()).add(wash.mul(.063).mul(wave.sin())).mul(scale));
+            return;
+          }
+          const bowSlope=side.mul(across.sign()).add(forward.mul(.34)).mul(amplitude
+            .mul(phase.cos().mul(frequency).sub(taper.mul(2).div(width).mul(phase.sin()))));
+          const transomSlope=side.mul(lateral.mul(1.6).div(trailWidth)).sub(forward.mul(2.7))
+            .mul(wash.mul(.063).mul(wave.cos()));
+          // Bubbles left behind the propeller advect much more slowly than the boat.
+          // Anchor them in world space so the wake breaks up rather than sliding as a decal.
+          const drift=point.dot(forward).sub(sea.clock.mul(.68));
+          const roll=sin(drift.mul(2.3).add(across.mul(4)).sub(sea.clock.mul(2.8)));
+          const eddies=sin(drift.mul(7.3).sub(across.mul(11)).add(roll.mul(3)));
+          const streak=sin(across.mul(21).add(roll.mul(2)).add(drift.mul(1.8)));
+          const churn=roll.mul(.4).add(eddies.mul(.35)).add(streak.mul(.25));
+          const foam=packet.mul(smoothstep(.52,1.2,phase.sin().add(churn.mul(.48)))).mul(.76)
+            .add(wash.mul(smoothstep(-.52,.68,churn)).mul(1.25));
+          const rough=side.mul(streak).add(forward.mul(eddies)).mul(wash.add(packet.mul(.4))).mul(.23);
+          const slope=bowSlope.add(transomSlope).add(rough);
+          result.addAssign(vec4(0,slope.x,slope.y,foam));
+        });
+      });
+    }
+    return result;
+  })();
+}
+
+function boatLightTransmission(point:any){
+  const depth=float(SURFACE-.45).sub(point.y).max(0);
+  const atHull=point.xz.add(sea.toSun.xz.mul(depth.div(sea.toSun.y.max(.07))));
+  const light=float(1).toVar();
+  If(boatWakes[0].strength.add(boatWakes[1].strength).greaterThan(0),()=>{
+    for(const [index,{course,strength}] of boatWakes.entries()){
+      const delta=atHull.sub(course.xy), axis=course.zw;
+      const scale=index===0?1:.86;
+      const along=delta.dot(axis).div(3*scale);
+      const across=delta.dot(vec2(axis.y.negate(),axis.x)).div(1.04*scale);
+      // Broad transom and tapered bow, blurred by the water column below the keel.
+      const beam=float(1).sub(smoothstep(.14,1.06,along).mul(.96));
+      const edge=max(along.abs().sub(1).mul(3),across.abs().sub(beam));
+      const penumbra=depth.mul(.035).add(.12);
+      const blocked=float(1).sub(smoothstep(penumbra.negate(),penumbra,edge));
+      light.mulAssign(float(1).sub(blocked.mul(strength).mul(.96)));
+    }
+  });
+  return light;
+}
+
+export function Surface({ fine, wakes=false }: { fine: number; wakes?:boolean }) {
   const { mesh, material } = useMemo(() => {
     const rings = Math.round(220 * fine);
     const spokes = Math.round(400 * fine);
@@ -135,7 +233,9 @@ export function Surface({ fine }: { fine: number }) {
     // Out where the rings are metres apart they cannot follow the waves, and raising them would tilt whole flat
     // triangles, their straight edges showing in the light; there the surface lies flat and only its shading has waves.
     const reach = float(1).sub(smoothstep(14, 40, length((positionGeometry as any).xz))) as any;
-    material.positionNode = vec3(world.x, waves(world.xz, float(0)).h.mul(reach).add(SURFACE), world.z) as any;
+    const waveHeight=waves(world.xz,float(0)).h;
+    const displaced=wakes?waveHeight.add(boatWakeAt(world.xz,true).x):waveHeight;
+    material.positionNode = vec3(world.x, displaced.mul(reach).add(SURFACE), world.z) as any;
     material.colorNode = Fn(() => {
       const P = positionWorld as any;
       const toP = P.sub(cameraPosition) as any;
@@ -144,7 +244,13 @@ export function Surface({ fine }: { fine: number }) {
       // The waves' slopes, steepened for the shading: seen from below every ripple bends the sky about, and that is how
       // the waves show.
       // Less so further off, where steep slopes would flip whole patches between window and mirror with a hard edge.
-      const g = waves(P.xz, fineDetail).g.mul(mix(float(0.8), float(1.7), fineDetail)) as any;
+      const wake=wakes?boatWakeAt(P.xz):null;
+      const moonDetail = wakes ? sea.moonlight.mul(smoothstep(28, 72, d).oneMinus()) : undefined;
+      const slopeStrength = mix(float(.8), float(1.7), fineDetail);
+      const natural = waves(P.xz, fineDetail, moonDetail).g.mul(
+        moonDetail ? mix(slopeStrength, float(1.66), moonDetail) : slopeStrength
+      ) as any;
+      const g=wake?natural.add(wake.yz):natural;
       const N = normalize(vec3(g.x.negate(), 1, g.y.negate())) as any;
       const V = toP.div(d) as any;
       const cosI = max(dot(V, N), 0) as any;
@@ -174,7 +280,7 @@ export function Surface({ fine }: { fine: number }) {
         .mul(air)
         .mul(net.mul(0.45).add(0.85))
         .mul(passes)
-        .add(sea.sun.mul(sea.power).mul(sunAbove.add(net.mul(0.08)).add(0.05))) as any;
+        .add(sea.sun.mul(sea.power).mul(sunAbove.mul(sea.moonlight.mul(-.985).add(1)).add(net.mul(0.08)).add(0.05))) as any;
       // Outside the window the surface is a rippling mirror of the lit water below, not a dark lid: the water's own
       // colour, lighter on the faces of the waves that catch the light from below and darker in their troughs.
       const mirrored = haze(reflect(V, N.negate())) as any;
@@ -184,7 +290,31 @@ export function Surface({ fine }: { fine: number }) {
       // The sun seen through the water, a glow round it wherever the eye turns toward it.
       const toward = max(V.dot(sea.toSun), 0) as any;
       const glow = sea.sun.mul(sea.power).mul(pow(toward, 12).mul(0.08).add(pow(toward, 80).mul(0.35)).add(pow(toward, 900).mul(5))) as any;
-      const rgb = mix(below, sky, window).add(sea.shallow.mul(rim)).add(glow) as any;
+      // Refract each facet in the moon's tangent plane. Slopes along the
+      // sightline bend its elevation most, breaking the disc into ribbons.
+      let celestial=glow;
+      if(wakes){
+        const bearing=normalize(sea.toSun.xz);
+        const across=vec2(bearing.y.negate(),bearing.x);
+        const tilt=g.dot(bearing);
+        const bend=g.dot(across);
+        const horizontal=V.xz.dot(across).add(bend.mul(.085));
+        const vertical=V.y.mul(sea.toSun.xz.length())
+          .sub(V.xz.dot(bearing).mul(sea.toSun.y)).add(tilt.mul(.19));
+        const r2=horizontal.mul(horizontal).add(vertical.mul(vertical));
+        const edge=fwidth(r2).mul(.55).clamp(.00024,.0011);
+        const disc=smoothstep(float(.00125).sub(edge),edge.add(.00125),r2).oneMinus();
+        const silver=vec3(1.05,1.3,1.72).mul(disc.mul(net.mul(.55).add(1.5)));
+        // Keep a diffuse halo, with silver highlights on ripple faces
+        // well beyond the bright core, including the passing boats' wake.
+        const glint=vertical.mul(vertical).mul(-380).exp()
+          .mul(horizontal.mul(horizontal).mul(-29).exp());
+        const halo=sea.sun.mul(pow(toward,55).mul(.28).add(r2.mul(-195).exp().mul(.48))
+          .add(glint.mul(.38)).mul(smoothstep(.36,.86,toward)));
+        celestial=mix(glow,silver.add(halo),sea.moonlight);
+      }
+      const surfaceColor = mix(below, sky, window).add(sea.shallow.mul(rim)).add(celestial) as any;
+      const rgb=wake?mix(surfaceColor.mul(boatLightTransmission(P)),sea.shallow.mul(1.45).add(vec3(.28,.32,.31)),wake.w.clamp(0,.88)):surfaceColor;
       // Far off, seen nearly edge-on, the surface gives way to the water itself, so there is no line where it ends.
       const kept = through(d).mul(smoothstep(0.03, 0.22, V.y)) as any;
       return vec4(rgb.mul(kept).add(haze(toP).mul(vec3(1, 1, 1).sub(kept))), 1);
@@ -192,7 +322,7 @@ export function Surface({ fine }: { fine: number }) {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.frustumCulled = false;
     return { mesh, material };
-  }, [fine]);
+  }, [fine,wakes]);
   useDispose(mesh.geometry, material);
   useFrame(({ camera }) => eyeAt.value.set(Math.round(camera.position.x * 2) / 2, 0, Math.round(camera.position.z * 2) / 2));
   return <primitive object={mesh} />;
@@ -205,7 +335,7 @@ const eyeAt = uniform(new THREE.Vector3()) as any;
 // surface and out toward its far end so no end shows. Each brightens and fades as
 // the waves overhead gather the light and let it go. Laid out on the graphics card from the sun's direction, so they
 // swing round with it as the dial turns.
-export function Shafts({ count, long, spread }: { count: number; long: number; spread: number }) {
+export function Shafts({ count, long, spread, endless=false }: { count: number; long: number; spread: number; endless?:boolean }) {
   const { mesh, material } = useMemo(() => {
     const random = lehmer(5521);
     const LONG = long;
@@ -257,7 +387,9 @@ export function Shafts({ count, long, spread }: { count: number; long: number; s
     const t0 = sea.clock as any;
     const sway = vec3(sin(t0.mul(0.23).add(A.z)), 0, cos(t0.mul(0.17).add(A.z.mul(1.3)))).mul(float(0.45).sub(A.y.div(LONG).mul(0.3))) as any;
     // Starting a metre down, under the deepest trough, so the waves never cut across a lit part of the shaft.
-    const top0 = vec3(T.x, SURFACE - 1, T.y).add(sway) as any;
+    const tile = spread*2;
+    const shaftXZ = endless ? T.xy.add(cameraPosition.xz.sub(T.xy).div(tile).add(.5).floor().mul(tile)) : T.xy;
+    const top0 = vec3(shaftXZ.x, SURFACE - 1, shaftXZ.y).add(sway) as any;
     // Turned about its own line to face the eye, as one flat piece: aimed from its middle, so it never twists along its
     // length and folds over itself when the eye is close.
     const onLine = top0.add(downward.mul(A.y)) as any;
@@ -311,7 +443,7 @@ export function Shafts({ count, long, spread }: { count: number; long: number; s
       return vec4(
         (sea.sun as any)
           .mul(vec3(0.7, 0.92, 1))
-          .mul(bright)
+          .mul(endless?bright.mul(boatLightTransmission(P)):bright)
           .mul(through(d.mul(1.4)))
           .max(0),
         1
@@ -321,7 +453,7 @@ export function Shafts({ count, long, spread }: { count: number; long: number; s
     mesh.frustumCulled = false;
     mesh.layers.set(OVERLAY_LAYER);
     return { mesh, material };
-  }, [count, long, spread]);
+  }, [count, long, spread, endless]);
   useDispose(mesh.geometry, material);
   // Hidden behind what stands in front of it, by the scene's depth, softly; but only by things within a dozen metres:
   // anything further is all but lost in the haze, and would otherwise cut its outline out of the light as a hard shape.
@@ -432,7 +564,7 @@ export function Snow({ count, silt = false }: { count: number; silt?: boolean })
         : shine;
       const body = mix(motes, weed.mul(lit), fleck).mul(mote.add(fleck)).add(color("#8a7a62").mul(lit).mul(clump)) as any;
       const kept = through(d) as any;
-      const rgb = body.mul(kept).add(
+      const rgb = body.mul(abyss(centre.y).mul(-0.88).add(1)).mul(kept).add(
         haze(centre.sub(cameraPosition))
           .mul(vec3(1, 1, 1).sub(kept))
           .mul(mote.oneMinus())
@@ -471,19 +603,28 @@ export function Snow({ count, silt = false }: { count: number; silt?: boolean })
 
 // The sun as it lights things under water: from its bent direction, its colour dimmed, and a cool fill from the water
 // all round, bright above and dark below.
+const moonFill=new THREE.Color("#799cc1");
+const moonBounce=new THREE.Color("#354366");
+
 export function Light() {
   const sun = useRef<THREE.DirectionalLight>(null);
   const fill = useRef<THREE.HemisphereLight>(null);
-  useFrame(() => {
+  useFrame(({camera}) => {
+    const depth = THREE.MathUtils.smoothstep(-camera.position.y, 1, 34) * sea.shelfDive.value;
     if (sun.current) {
       sun.current.position.copy(sea.toSun.value).multiplyScalar(20);
       sun.current.color.copy(sea.sun.value);
-      sun.current.intensity = sea.power.value * 0.9;
+      sun.current.intensity = sea.power.value * 0.9 * (1 - depth * 0.73);
     }
     if (fill.current) {
       fill.current.color.copy(sea.shallow.value);
       fill.current.groundColor.copy(sea.deep.value);
-      fill.current.intensity = 1.6;
+      // Keep shadow detail in the foreground even when the distant water
+      // is navy. The station's powered lights have their own attenuation.
+      const night=sea.moonlight.value;
+      fill.current.color.lerp(moonFill,night);
+      fill.current.groundColor.lerp(moonBounce,night);
+      fill.current.intensity = (1.6 + .48*night) * (1 - depth * 0.48);
     }
   });
   return (

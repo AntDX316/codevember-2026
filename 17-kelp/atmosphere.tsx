@@ -30,7 +30,7 @@ import {
 import { useDispose } from "../shared/engine/dispose";
 import { focusDistance, OVERLAY_LAYER, overlayLink } from "../shared/engine/Post";
 import { lehmer } from "../shared/engine/random";
-import { SURFACE, sea, threads, through } from "./water";
+import { SURFACE, abyss, sea, threads, through } from "./water";
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- TSL's node types do not model every operator. */
 
@@ -156,11 +156,11 @@ export function Atmosphere({ motes, rising = false, far = false }: { motes: numb
           .mul(through(away.mul(1.6))) as any;
         // Its light, how it fades and twinkles, are the same over the whole disc: worked out once at its corners and
         // handed over unblended (flat), not again at every pixel (the snow's trace up through the waves most of all).
-        const own = varying((rising ? snowGlow : glow).mul(lit).mul(fade).mul(twinkle)).setInterpolation("flat") as any;
+        const own = varying((rising ? snowGlow : glow).mul(lit).mul(abyss(centre.y).mul(-0.82).add(1)).mul(fade).mul(twinkle)).setInterpolation("flat") as any;
         parts.material.colorNode = vec4(own.mul(dot).mul(shown).mul(1.5), 1) as any;
         parts.material.needsUpdate = true;
       }),
-    [parts]
+    [parts, NEAR, far, rising]
   );
 
   return <primitive object={parts.specks} />;

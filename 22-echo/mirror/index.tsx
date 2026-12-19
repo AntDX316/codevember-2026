@@ -12,7 +12,7 @@ import { useMusic } from "../../shared/engine/sound";
 import type { DayDefinition } from "../../shared/engine/types";
 import { followPrompt } from "../../shared/ui/Follow";
 import { shareResult } from "../../shared/ui/Share";
-import { Gpus, scatterGpus } from "./gpus";
+import { Gpus, hasFaces, scatterGpus } from "./gpus";
 import { Motes } from "./motes";
 import { bob, CENTRE_Y, DELAY, DROP_LIFE, DROPS, GRAVITY, MOST_BOUNCES, Room, room, TEAR, yaw } from "./room";
 import { BOUNDS, field, gradient, march } from "./shape";
@@ -398,7 +398,7 @@ const day: DayDefinition = {
   passes: { bounce: false, haze: false, overlay: true, occlusion: false, temporal: false },
   settings: {
     confetti: { type: "range", label: "Confetti", min: 0, max: 3, step: 0.1, value: PHONE ? 1.3 : 2 },
-    faces: { type: "range", label: "Faces", min: 0, max: 1, step: 0.05, value: 0.3 },
+    faces: { type: "range", label: "Faces", min: 0, max: 1, step: 0.05, value: 0.3, hidden: !hasFaces },
     room: {
       type: "choice",
       label: "Room",

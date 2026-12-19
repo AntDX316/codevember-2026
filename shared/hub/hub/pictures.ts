@@ -2,6 +2,7 @@ import * as THREE from "three/webgpu";
 import { days, daySlug } from "@/shared/days";
 import { lightHub } from "../budget";
 import { POSTERS } from "../posters";
+import hubPosters from "../posters.json";
 
 // The average colour of a picture, made a little richer: the colour its portal lights the floor with.
 export function tintOf(image: CanvasImageSource) {
@@ -86,8 +87,11 @@ export async function loadPosters() {
       .filter((day) => day.live)
       .map(async (day) => {
         const slug = daySlug(day);
-        // The hub's own, sharp one; the calendar's until one has been taken.
-        const poster = await loader.loadAsync(`${POSTERS}/${slug}.jpg`).catch(() => loader.loadAsync(`/posters/${slug}.jpg`));
+        // Use the same build-time index as the HTML calendar.
+        const standard = () => loader.loadAsync(`/posters/${slug}.jpg`);
+        const poster = hubPosters.includes(slug)
+          ? await loader.loadAsync(`${POSTERS}/${slug}.jpg`).catch(standard)
+          : await standard();
         poster.colorSpace = THREE.SRGBColorSpace;
         poster.anisotropy = 8;
         if (light) await lighten(poster).catch(() => {});

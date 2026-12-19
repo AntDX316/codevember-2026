@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { dayFromSlug, days, daySlug } from "@/shared/days";
 import { withRetries } from "@/shared/engine/retry";
 import { Loader, type LoadStep } from "@/shared/ui/Loader";
+import { FullPageLink } from "@/shared/ui/FullPageLink";
 import { CrashScreen } from "@/shared/ui/Shell";
 import { makePortal } from "./portal";
 import { setPrefaceStep } from "./preface";
@@ -105,9 +106,9 @@ export function HubShell({ children }: { children: React.ReactNode }) {
     <>
       {/* Dissolve runs inside the hub, so it does not get the day toolbar's calendar link. */}
       {finale ? (
-        <a className="cv-pill cv-calendar-pill cv-finale-calendar" href="/" data-cv-full="">
-          Back to calendar
-        </a>
+        <FullPageLink className="cv-pill cv-calendar-pill cv-finale-calendar" href="/">
+            Back To Calendar
+        </FullPageLink>
       ) : null}
       <CrashScreen>
         {children}

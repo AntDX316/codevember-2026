@@ -7,6 +7,7 @@ import { attribute, float, texture, uv, vec2 } from "three/tsl";
 import { useDispose } from "../../shared/engine/dispose";
 import { lehmer } from "../../shared/engine/random";
 import { loadRetried, suspendRetried } from "../../shared/engine/retry";
+import { hasOptionalMedia } from "../../shared/engine/optionalMedia";
 import { useSettingRef } from "../../shared/engine/settings";
 import { sound } from "../../shared/engine/sound";
 import { StudioEnvironment } from "../../shared/engine/studio";
@@ -179,13 +180,18 @@ function clack(strength: number, pitch: number, pan: number) {
   });
 }
 
+const faceSheet = "/assets/22-echo/faces.webp";
+export const hasFaces = hasOptionalMedia(faceSheet);
+
 export function Gpus({ count }: { count: number }) {
   const camera = useThree((state) => state.camera);
   // Room for two pops in the air at the slider's most.
   const pool = count * MOST_CONFETTI * 2;
   const amount = useSettingRef<number>("confetti");
   const faceShare = useSettingRef<number>("faces");
-  const [loaded] = suspendRetried(() => Promise.all([loadRetried(new THREE.TextureLoader(), "/assets/22-echo/faces.webp").catch(() => null)]), ["echo-mirror-faces"]);
+  const loaded = hasFaces
+    ? suspendRetried(() => loadRetried(new THREE.TextureLoader(), faceSheet).catch(() => null), ["echo-mirror-faces"])
+    : null;
   const parts = useMemo(() => {
     const cardGeo = cardGeometry();
     const fanGeo = fanGeometry();

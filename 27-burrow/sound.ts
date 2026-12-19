@@ -4,6 +4,7 @@
 // through the rock), so a strike in a tight tunnel is dry and close and the same strike in a cavern rings on.
 
 import { sound } from "../shared/engine/sound";
+import { hasOptionalMedia } from "../shared/engine/optionalMedia";
 
 type Bus = { context: AudioContext; send: GainNode; small: GainNode; large: GainNode; dry: GainNode };
 let bus: Bus | null = null;
@@ -188,7 +189,7 @@ let digLoading = false;
 let digBuffer: AudioBuffer | null = null;
 
 export function preloadDig() {
-  if (digLoading) return;
+  if (digLoading || !hasOptionalMedia(DIG)) return;
   digLoading = true;
   const Offline = window.OfflineAudioContext;
   void fetch(DIG)

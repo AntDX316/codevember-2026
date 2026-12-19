@@ -4,28 +4,22 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useMemo } from "react";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import {
-  Fn,
   abs,
   attribute,
-  cameraPosition,
   color,
   cos,
-  float,
-  length,
   max,
   mix,
   mod,
   mx_noise_float,
   normalize,
   positionGeometry,
-  positionWorld,
   sin,
   smoothstep,
   transformNormalToView,
   varying,
   vec2,
-  vec3,
-  vec4
+  vec3
 } from "three/tsl";
 import * as THREE from "three/webgpu";
 import { useDispose } from "../shared/engine/dispose";
@@ -33,7 +27,7 @@ import { lehmer } from "../shared/engine/random";
 import { CULL, look, seen, sendFirst } from "./cull";
 import { underSea } from "./shade";
 import { waterAt } from "./stir";
-import { SURFACE, SWELL, flow, sea, through } from "./water";
+import { SURFACE, SWELL, flow, sea } from "./water";
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- TSL's node types do not model every operator. */
 
@@ -106,7 +100,7 @@ function clumpShape(salt: number, fine: number) {
   const grow = (from: THREE.Vector3, dir: THREE.Vector3, long: number, radius: number, depth: number) => {
     const pts = [from.clone()];
     let p = from.clone();
-    let d = dir.clone();
+    const d = dir.clone();
     const steps = 5;
     for (let i = 0; i < steps; i++) {
       d.add(new THREE.Vector3((random() - 0.5) * 0.5, (random() - 0.55) * 0.3, (random() - 0.5) * 0.5)).normalize();

@@ -22,7 +22,7 @@ import { sea } from "./water";
 export type Blade = { length: number; width: number; kind: 0 | 1; ref: THREE.Vector3; phase: number };
 
 export function Ribbons({ chains, blades, colour, fine, active }: { chains: Chains; blades: Blade[]; colour: string; fine: number; active: boolean }) {
-  const tint = useMemo(() => uniform(new THREE.Color(colour)), []);
+  const tint = useMemo(() => uniform(new THREE.Color()), []);
   tint.value.set(colour);
   const built = useMemo(() => {
     const N = chains.nodes;

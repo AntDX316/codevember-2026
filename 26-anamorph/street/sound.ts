@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import { sound } from "../../shared/engine/sound";
+import { hasOptionalMedia } from "../../shared/engine/optionalMedia";
 
 // A recorded background (the street: traffic, voices, birds) looping under everything, through the engine's own output so
 // the sound button turns it off with the rest. The recording's ends are crossfaded into each other so the loop has no
@@ -26,6 +27,7 @@ function seamless(context: AudioContext, raw: AudioBuffer) {
 
 export function useLoop(url: string, level: number) {
   useEffect(() => {
+    if (!hasOptionalMedia(url)) return;
     let gone = false;
     let started = false;
     let stop: (() => void) | null = null;
@@ -93,7 +95,7 @@ export function useWhileLoop(url: string, level: number) {
         return;
       }
       // (Asked again each frame it is wanted until audio has been woken by a press and the recording is in.)
-      if (!on || s.loading) return;
+      if (!on || s.loading || !hasOptionalMedia(url)) return;
       sound.custom((context, out) => {
         s.loading = true;
         void fetch(url)

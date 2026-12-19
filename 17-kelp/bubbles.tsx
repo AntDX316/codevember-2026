@@ -1,13 +1,14 @@
 "use client";
 
 import { useMemo } from "react";
-import { Fn, attribute, cameraPosition, float, length, max, mod, normalize, positionGeometry, sin, cos, smoothstep, vec2, vec3, vec4 } from "three/tsl";
+import { Fn, attribute, cameraPosition, float, fwidth, length, max, mix, mod, normalize, positionGeometry, sin, cos, smoothstep, varying, vec2, vec3, vec4 } from "three/tsl";
 import * as THREE from "three/webgpu";
 import { useDispose } from "../shared/engine/dispose";
 import { lehmer } from "../shared/engine/random";
 import type { Stone } from "./floor";
 import { floorAt } from "./kelp";
-import { SURFACE, sea, through } from "./water";
+import { shelfFloor, shelfPoint } from "./shelf";
+import { SURFACE, abyss, sea, through } from "./water";
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- TSL's node types do not model every operator. */
 
@@ -26,7 +27,7 @@ const LOOK = (() => {
   return [x / l, z / l];
 })();
 
-export function Bubbles({ stones, fine }: { stones: Stone[]; fine: number }) {
+export function Bubbles({ stones, fine, dive=false }: { stones: Stone[]; fine: number; dive?:boolean }) {
   const { mesh, material } = useMemo(() => {
     const random = lehmer(4409);
     // From the tops of rocks in front of the start, where they are seen.
@@ -47,6 +48,14 @@ export function Bubbles({ stones, fine }: { stones: Stone[]; fine: number }) {
       const z = START[1] + LOOK[1] * ahead + LOOK[0] * across;
       sources.push(x, floorAt(x, z) + 0.05, z, random() * 100);
     }
+    if (dive) {
+      // Vents along the approach and on both sides of the descent. Root each on its
+      // actual terrace, including where the bottom is well below the original bed.
+      for (const [along, across] of [[18, -2.5], [24, 4], [28, -5], [36, 6], [39, -6], [42, 2.7], [46, -10], [51, 12]]) {
+        const { x, z } = shelfPoint(along, across);
+        sources.push(x, shelfFloor(x, z) + .04, z, random() * 100);
+      }
+    }
     const streams = sources.length / 4;
     const geometry = new THREE.InstancedBufferGeometry();
     geometry.setAttribute("position", new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
@@ -58,7 +67,9 @@ export function Bubbles({ stones, fine }: { stones: Stone[]; fine: number }) {
         from.push(sources[i * 4], sources[i * 4 + 1], sources[i * 4 + 2], sources[i * 4 + 3]);
         // Size, how fast it rises (the big ones faster), where it is in its rise, and its own wobble.
         const size = 0.008 + random() ** 3 * 0.026;
-        own.push(size, 0.24 + size * 7 + random() * 0.04, random() * 100, random() * 100);
+        const speed = 0.24 + size * 7 + random() * 0.04;
+        const period = dive ? (SURFACE - sources[i * 4 + 1]) / speed : 100;
+        own.push(size, speed, random() * period, random() * 100);
       }
     geometry.setAttribute("aFrom", new THREE.InstancedBufferAttribute(new Float32Array(from), 4));
     geometry.setAttribute("aOwn", new THREE.InstancedBufferAttribute(new Float32Array(own), 4));
@@ -110,11 +121,71 @@ export function Bubbles({ stones, fine }: { stones: Stone[]; fine: number }) {
     })() as any;
     // Cut to the round, so each writes depth only where it is and the blur for focus treats it at its own distance.
     material.opacityNode = smoothstep(1, 0.95, vec2(g.x, g.y).length()) as any;
+    if (dive) {
+      material.blending = THREE.NormalBlending;
+      material.depthWrite = false;
+      material.alphaTest = .004;
+      // Rising gas expands with decreasing pressure. The shared eddy bends the
+      // column, then each bubble spirals away at its own rate as the column opens.
+      const expansion = tall.add(10).div(tall.sub(up).add(10)).pow(1 / 3);
+      const spread = up.mul(.035).min(.56);
+      const swirl = up.mul(1.32).sub(t.mul(.32)).add(F.w);
+      const turn = w.mul(.17).add(O.w);
+      const drift = vec2(sin(swirl), cos(swirl.mul(.7))).mul(spread.mul(.55))
+        .add(vec2(sin(turn), cos(turn.mul(.84))).mul(spread));
+      const pos = centre.add(vec3(drift.x, 0, drift.y));
+      const distance = cameraPosition.sub(pos).length();
+      const radius = O.x.mul(expansion).mul(on).mul(smoothstep(0, .08, up))
+        .mul(smoothstep(0, .23, tall.sub(up))).mul(smoothstep(.13, .42, distance))
+        .mul(float(1).sub(smoothstep(14, 24, distance)));
+      const view = cameraPosition.sub(pos).div(distance.max(.0001));
+      const horizontal = vec3(view.z, 0, view.x.negate());
+      const axis = horizontal.div(horizontal.length().max(.0001));
+      const vertical = view.cross(axis);
+      // Looking up into a flattened bubble reveals its round underside.
+      const flatten = squash.mul(float(1).sub(view.y.mul(view.y)));
+      const tilt = flatten.mul(.52).mul(sin(w.mul(.91)));
+      const flex = flatten.mul(.35).mul(cos(w.mul(1.7)));
+      const wide = flatten.mul(.66).add(1).add(flex);
+      const high = float(1).sub(flatten).sub(flex);
+      const x = g.x.mul(wide);
+      const y = g.y.mul(1.07).mul(high).add(x.mul(tilt));
+      material.positionNode = pos.add(axis.mul(x.mul(radius))).add(vertical.mul(y.mul(radius)));
+
+      // Transform just the sky and sun directions at the corners. The fragment
+      // only needs their projection in the bubble's tilted tangent frame.
+      const sky = varying(vec3(axis.y, vertical.y, view.y)).setInterpolation("flat") as any;
+      const sun = varying(vec3(axis.dot(sea.toSun), vertical.dot(sea.toSun), view.dot(sea.toSun))).setInterpolation("flat") as any;
+      const profile = varying(vec4(wide, high, tilt, flatten)).setInterpolation("flat") as any;
+      const light = varying(through(distance.mul(.64)).mul(float(1).sub(abyss(pos.y).mul(.91)))).setInterpolation("flat") as any;
+
+      const u = g.x, v = g.y.mul(1.07);
+      // Dented underside and domed top, with the reflection following the
+      // deformed normal. The critical angle for water to air is about 49°.
+      const cap = v.add(profile.w.mul(.43).mul(u.mul(u).sub(.30)));
+      const rr = u.mul(u).add(cap.mul(cap));
+      const front = float(1).sub(rr).max(0).sqrt();
+      const dy = cap.div(profile.y);
+      const dx = u.add(profile.w.mul(.86).mul(u).mul(cap)).div(profile.x).sub(dy.mul(profile.z));
+      const normal = normalize(vec3(dx, dy, front)) as any;
+      const ray = normal.mul(normal.z.mul(2)).sub(vec3(0, 0, 1));
+      const skyY = ray.dot(sky);
+      const pixel = fwidth(rr).clamp(.016, .45);
+      const edge = float(1).sub(smoothstep(float(1).sub(pixel), 1, rr));
+      const silver = float(1).sub(smoothstep(float(.66).sub(pixel.mul(.4)), float(.66).add(pixel.mul(.4)), normal.z));
+      const window = smoothstep(.44, .82, skyY);
+      const glint = ray.dot(sun).max(0).pow(76).mul(sea.power);
+      const bounce = smoothstep(.78, 1, skyY.negate()).mul(smoothstep(.10, .54, rr)).mul(.28);
+      const reflection = mix(sea.deep.mul(.25), sea.shallow.mul(1.26), skyY.mul(.5).add(.5))
+        .add(sea.sun.mul(window.mul(.47).add(glint.mul(2.2))).add(vec3(.43, .84, 1).mul(bounce)));
+      material.colorNode = reflection.mul(light);
+      material.opacityNode = edge.mul(silver.mul(.57).add(glint).add(bounce).add(.026).min(.94));
+    }
     const mesh = new THREE.Mesh(geometry, material);
     mesh.frustumCulled = false;
     mesh.renderOrder = 4;
     return { mesh, material };
-  }, [stones, fine]);
+  }, [stones, fine, dive]);
   useDispose(mesh.geometry, material);
   return <primitive object={mesh} />;
 }

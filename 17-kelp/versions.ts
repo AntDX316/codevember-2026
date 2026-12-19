@@ -20,6 +20,7 @@ export type Look = {
   bearing: number;
   // How high the sun is drawn under water, in degrees, lower than the surface would really bend it to.
   seen?: number;
+  moonlight?: number;
   // How fast the water swallows light, per metre, and how much more it takes the reds than the blues.
   murk: number;
   absorb: [number, number, number];
@@ -95,3 +96,21 @@ export const LOOKS: Record<Version, Look> = {
 
 export const KINDS = Object.keys(LOOKS) as Version[];
 export const VERSIONS = KINDS.map((v) => ({ value: v, label: LOOKS[v].label, swatch: LOOKS[v].swatch }));
+
+// A lighting variant for Undertow only. Share the forest's motion, geometry
+// and exposure so the diver can change the light without resetting the scene.
+export const MOONLIT_FOREST: Look = {
+  ...LOOKS.forest,
+  label: "Moonlit Forest",
+  shallow: "#32679d",
+  deep: "#08162f",
+  sun: "#b6d9ff",
+  power: 1.95,
+  bearing: -54,
+  seen: 20, // Keep the lunar disc below the compass ticks on the opening view.
+  moonlight: 1,
+  murk: .043,
+  absorb: [1.96, 1.23, .83],
+  caustics: .73,
+  shafts: 1.32
+};

@@ -117,6 +117,7 @@ function SceneWarmup({ phase, onCompiling, onReady, judge }: { phase: RefObject<
   const camera = useThree((state) => state.camera);
   const run = useRef({ frames: 0, smooth: 0, gpuDone: false, gpuDoneAt: 0, finished: false, warmAt: 0, probeAt: 0, probeFrames: 0, steps: 0 });
   const unhidden = useRef<THREE.Object3D[]>([]);
+  const clamped = useRef<[THREE.InstancedMesh, number][]>([]);
   const { tier } = useQuality();
   const tierAtStart = useRef(tier);
 
@@ -193,12 +194,23 @@ function SceneWarmup({ phase, onCompiling, onReady, judge }: { phase: RefObject<
       object.visible = true;
       unhidden.current.push(object);
     });
+    // Hidden instanced meshes as one instance each: the same shader, without a pile of unplaced full-size copies (see
+    // HubStage.tsx, where the days are shown).
+    for (const object of unhidden.current)
+      object.traverse((child) => {
+        const mesh = child as THREE.InstancedMesh;
+        if (!mesh.isInstancedMesh || mesh.count <= 1) return;
+        clamped.current.push([mesh, mesh.count]);
+        mesh.count = 1;
+      });
   }, 0.5);
 
   useFrame((_, delta) => {
     const state = run.current;
     for (const object of unhidden.current) object.visible = false;
     unhidden.current.length = 0;
+    for (const [mesh, count] of clamped.current) if (mesh.count === 1) mesh.count = count;
+    clamped.current.length = 0;
     if (phase.current !== "warm" || state.finished) return;
     state.frames += 1;
     if (state.frames === 1) {
@@ -255,7 +267,12 @@ function SceneWarmup({ phase, onCompiling, onReady, judge }: { phase: RefObject<
 
 // The renderer lives for the whole visit. Moving between days swaps the scene under a fade,
 // so there is no new GPU device, canvas or page load between them.
-export default function Stage({ day, onStep }: { day: CodevemberDay; onStep: (step: LoadStep) => void }) {
+export default function Stage({ day, onStep, onFailure, children }: {
+  day: CodevemberDay;
+  onStep: (step: LoadStep) => void;
+  onFailure?: (failure: Failure) => void;
+  children?: ReactNode;
+}) {
   const [loaded, setLoaded] = useState<LoadedDay | null>(null);
   const [error, setError] = useState<Failure | null>(null);
   const making = useRef<Promise<never> | null>(null);
@@ -327,18 +344,19 @@ export default function Stage({ day, onStep }: { day: CodevemberDay; onStep: (st
   // An error message has to be readable, so it takes the loader down with it. And it is counted, by kind.
   useEffect(() => {
     if (!error) return;
+    onFailure?.(error);
     advance("done");
     reportFailure(error);
-  }, [error, advance]);
+  }, [error, advance, onFailure]);
 
   // Full resolution again for a new day, or a tier chosen by hand.
   const maxDpr = definition?.maxDpr;
   useEffect(() => setDpr(Math.min(topDpr(), maxDpr ?? Infinity)), [choice, loaded?.id, maxDpr]);
 
   useEffect(() => {
-    if (!loaded) return;
+    if (!loaded || children) return;
     document.title = `${String(loaded.day.day).padStart(2, "0")} ${loaded.day.word} | Codevember`;
-  }, [loaded]);
+  }, [loaded, children]);
 
   return (
     <div className="cv-stage">
@@ -401,12 +419,12 @@ export default function Stage({ day, onStep }: { day: CodevemberDay; onStep: (st
                 />
                 {definition ? (
                   <>
-                    <CameraRig key={`rig-${loaded.day.day}`} {...startingView(definition.camera)} sprintFov={definition.camera.sprintFov ?? (definition.explore ? 0.2 : 0)} limits={definition.camera.limits} registry={registry} />
-                    {definition.hover ?? definition.explore ? <Hover key={`hover-${loaded.day.day}`} /> : null}
-                    {definition.extents ? <Extents key={`extents-${loaded.day.day}`} {...definition.extents} /> : null}
+                    {!children && <CameraRig key={`rig-${loaded.day.day}`} {...startingView(definition.camera)} sprintFov={definition.camera.sprintFov ?? (definition.explore ? 0.2 : 0)} limits={definition.camera.limits} registry={registry} />}
+                    {!children && (definition.hover ?? definition.explore) ? <Hover key={`hover-${loaded.day.day}`} /> : null}
+                    {!children && definition.extents ? <Extents key={`extents-${loaded.day.day}`} {...definition.extents} /> : null}
                     <SceneBoundary key={loaded.day.day} onError={setError}>
                       <Suspense fallback={null}>
-                        <definition.Scene />
+                        {children ?? <definition.Scene />}
                         <SceneWarmup key={loaded.id} phase={phase} onCompiling={() => advance("shaders")} onReady={() => advance("done")} judge={judge} />
                       </Suspense>
                     </SceneBoundary>
@@ -429,7 +447,7 @@ export default function Stage({ day, onStep }: { day: CodevemberDay; onStep: (st
         </div>
       ) : null}
 
-      <Hud
+      {!children && <Hud
         day={day}
         hint={loaded?.day.day === day.day ? definition?.hint : undefined}
         hintControls={loaded?.day.day === day.day ? definition?.hintControls : undefined}
@@ -444,7 +462,7 @@ export default function Stage({ day, onStep }: { day: CodevemberDay; onStep: (st
         onChoice={setChoice}
         isWebGPU={isWebGPU}
         fpsRef={fpsRef}
-      />
+      />}
     </div>
   );
 }
